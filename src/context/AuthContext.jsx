@@ -1,4 +1,4 @@
-import { createContext, useContext, useEffect, useMemo, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { supabase } from '../lib/supabase'
 
 const AuthContext = createContext(null)
@@ -6,23 +6,35 @@ const AuthContext = createContext(null)
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null)
   const [loading, setLoading] = useState(true)
+  const [isPasswordRecovery, setIsPasswordRecovery] = useState(false)
 
   useEffect(() => {
+    const { data: sub } = supabase.auth.onAuthStateChange((event, next) => {
+      setSession(next)
+      if (event === 'PASSWORD_RECOVERY') {
+        setIsPasswordRecovery(true)
+      } else if (event === 'SIGNED_OUT') {
+        setIsPasswordRecovery(false)
+      }
+    })
+
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session)
       setLoading(false)
     })
-    const { data: sub } = supabase.auth.onAuthStateChange((_event, next) => {
-      setSession(next)
-    })
+
     return () => sub.subscription.unsubscribe()
   }, [])
+
+  const clearPasswordRecovery = useCallback(() => setIsPasswordRecovery(false), [])
 
   const value = useMemo(
     () => ({
       session,
       user: session?.user ?? null,
       loading,
+      isPasswordRecovery,
+      clearPasswordRecovery,
       signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
       signUp: (email, password, fullName) =>
         supabase.auth.signUp({
@@ -30,9 +42,14 @@ export function AuthProvider({ children }) {
           password,
           options: { data: fullName ? { full_name: fullName } : undefined },
         }),
+      resetPassword: (email) =>
+        supabase.auth.resetPasswordForEmail(email, {
+          redirectTo: window.location.origin,
+        }),
+      updatePassword: (password) => supabase.auth.updateUser({ password }),
       signOut: () => supabase.auth.signOut(),
     }),
-    [session, loading],
+    [session, loading, isPasswordRecovery, clearPasswordRecovery],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

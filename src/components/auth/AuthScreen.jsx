@@ -1,34 +1,44 @@
 import { useState } from 'react'
-import { Wallet, Mail, Lock, User } from 'lucide-react'
+import { Wallet, Mail, Lock, User, ArrowLeft, CheckCircle2 } from 'lucide-react'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { isSupabaseConfigured } from '../../lib/supabase'
+import { translateAuthError } from '../../lib/authErrors'
 import Button from '../ui/Button'
 import { Field, TextInput } from '../ui/Field'
 
-const AUTH_ERRORS = {
-  'Invalid login credentials': 'Email atau kata sandi salah.',
-  'Email not confirmed': 'Email belum dikonfirmasi. Cek kotak masuk kamu.',
-  'User already registered': 'Email sudah terdaftar. Silakan masuk.',
-}
-
-function translateAuthError(message) {
-  if (!message) return 'Terjadi kesalahan.'
-  if (AUTH_ERRORS[message]) return AUTH_ERRORS[message]
-  if (/at least 6 characters/i.test(message)) return 'Kata sandi minimal 6 karakter.'
-  if (/Failed to fetch/i.test(message)) return 'Tidak dapat terhubung ke server.'
-  return message
+const HEADERS = {
+  login: {
+    title: 'Selamat datang kembali!',
+    subtitle: 'Masuk untuk melanjutkan.',
+  },
+  register: {
+    title: 'Mulai catat keuanganmu',
+    subtitle: 'Buat akun gratis dalam hitungan detik.',
+  },
+  forgot: {
+    title: 'Lupa kata sandi?',
+    subtitle: 'Masukkan emailmu untuk menerima link reset kata sandi.',
+  },
 }
 
 export default function AuthScreen() {
-  const { signIn, signUp } = useAuth()
+  const { signIn, signUp, resetPassword } = useAuth()
   const toast = useToast()
   const [mode, setMode] = useState('login')
   const [form, setForm] = useState({ name: '', email: '', password: '' })
   const [submitting, setSubmitting] = useState(false)
+  const [resetSent, setResetSent] = useState(false)
 
   const isLogin = mode === 'login'
+  const isRegister = mode === 'register'
+  const isForgot = mode === 'forgot'
   const update = (key) => (e) => setForm((f) => ({ ...f, [key]: e.target.value }))
+
+  function switchMode(next) {
+    setMode(next)
+    setResetSent(false)
+  }
 
   async function handleSubmit(e) {
     e.preventDefault()
@@ -36,6 +46,26 @@ export default function AuthScreen() {
       toast.error('Supabase belum dikonfigurasi. Isi file .env terlebih dahulu.')
       return
     }
+
+    if (isForgot) {
+      const email = form.email.trim()
+      if (!email) {
+        toast.error('Email wajib diisi.')
+        return
+      }
+      setSubmitting(true)
+      try {
+        const { error } = await resetPassword(email)
+        if (error) throw error
+        setResetSent(true)
+      } catch (err) {
+        toast.error(translateAuthError(err.message))
+      } finally {
+        setSubmitting(false)
+      }
+      return
+    }
+
     if (form.password.length < 6) {
       toast.error('Kata sandi minimal 6 karakter.')
       return
@@ -50,7 +80,7 @@ export default function AuthScreen() {
         if (error) throw error
         if (!data.session) {
           toast.success('Pendaftaran berhasil! Cek email untuk konfirmasi akun.')
-          setMode('login')
+          switchMode('login')
         } else {
           toast.success('Akun berhasil dibuat. Selamat datang!')
         }
@@ -61,6 +91,8 @@ export default function AuthScreen() {
       setSubmitting(false)
     }
   }
+
+  const header = HEADERS[mode]
 
   return (
     <div className="mx-auto min-h-screen max-w-md bg-gray-50">
@@ -73,77 +105,126 @@ export default function AuthScreen() {
             Dompet<span className="text-brand-100">Ku</span>
           </span>
         </div>
-        <h1 className="mt-8 text-2xl leading-tight font-bold">
-          {isLogin ? 'Selamat datang kembali!' : 'Mulai catat keuanganmu'}
-        </h1>
-        <p className="mt-1 text-sm text-white/80">
-          {isLogin ? 'Masuk untuk melanjutkan.' : 'Buat akun gratis dalam hitungan detik.'}
-        </p>
+        <h1 className="mt-8 text-2xl leading-tight font-bold">{header.title}</h1>
+        <p className="mt-1 text-sm text-white/80">{header.subtitle}</p>
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="relative -mt-14 mx-4 space-y-4 rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/60"
-      >
-        {!isLogin && (
-          <Field label="Nama">
+      {isForgot && resetSent ? (
+        <div className="relative -mt-14 mx-4 space-y-4 rounded-3xl bg-white p-6 text-center shadow-lg shadow-gray-200/60">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+            <CheckCircle2 className="h-6 w-6" />
+          </div>
+          <div className="space-y-1.5">
+            <h2 className="text-base font-bold text-gray-900">Email terkirim</h2>
+            <p className="text-sm leading-relaxed text-gray-600">
+              Link reset kata sandi telah dikirim ke email kamu. Cek folder inbox atau spam.
+            </p>
+          </div>
+          <Button type="button" onClick={() => switchMode('login')} className="w-full">
+            Kembali ke halaman masuk
+          </Button>
+          <button
+            type="button"
+            onClick={() => setResetSent(false)}
+            className="text-xs font-semibold text-brand-600 hover:underline"
+          >
+            Kirim ulang ke email lain
+          </button>
+        </div>
+      ) : (
+        <form
+          onSubmit={handleSubmit}
+          className="relative -mt-14 mx-4 space-y-4 rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/60"
+        >
+          {isRegister && (
+            <Field label="Nama">
+              <div className="relative">
+                <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                <TextInput
+                  style={{ paddingLeft: '2.5rem' }}
+                  placeholder="Nama panggilan"
+                  value={form.name}
+                  onChange={update('name')}
+                  autoComplete="name"
+                />
+              </div>
+            </Field>
+          )}
+
+          <Field label="Email">
             <div className="relative">
-              <User className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
+              <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
               <TextInput
                 style={{ paddingLeft: '2.5rem' }}
-                placeholder="Nama panggilan"
-                value={form.name}
-                onChange={update('name')}
-                autoComplete="name"
+                type="email"
+                required
+                placeholder="nama@email.com"
+                value={form.email}
+                onChange={update('email')}
+                autoComplete="email"
+                autoFocus={isForgot}
               />
             </div>
           </Field>
-        )}
-        <Field label="Email">
-          <div className="relative">
-            <Mail className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
-            <TextInput
-              style={{ paddingLeft: '2.5rem' }}
-              type="email"
-              required
-              placeholder="nama@email.com"
-              value={form.email}
-              onChange={update('email')}
-              autoComplete="email"
-            />
-          </div>
-        </Field>
-        <Field label="Kata sandi">
-          <div className="relative">
-            <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
-            <TextInput
-              style={{ paddingLeft: '2.5rem' }}
-              type="password"
-              required
-              minLength={6}
-              placeholder="Minimal 6 karakter"
-              value={form.password}
-              onChange={update('password')}
-              autoComplete={isLogin ? 'current-password' : 'new-password'}
-            />
-          </div>
-        </Field>
 
-        <Button type="submit" loading={submitting} className="w-full">
-          {isLogin ? 'Masuk' : 'Daftar'}
-        </Button>
+          {!isForgot && (
+            <div>
+              <Field label="Kata sandi">
+                <div className="relative">
+                  <Lock className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
+                  <TextInput
+                    style={{ paddingLeft: '2.5rem' }}
+                    type="password"
+                    required
+                    minLength={6}
+                    placeholder="Minimal 6 karakter"
+                    value={form.password}
+                    onChange={update('password')}
+                    autoComplete={isLogin ? 'current-password' : 'new-password'}
+                  />
+                </div>
+              </Field>
+              {isLogin && (
+                <div className="mt-2 text-right">
+                  <button
+                    type="button"
+                    onClick={() => switchMode('forgot')}
+                    className="text-xs font-semibold text-brand-600 hover:underline"
+                  >
+                    Lupa kata sandi?
+                  </button>
+                </div>
+              )}
+            </div>
+          )}
 
-        <p className="text-center text-sm text-gray-500">
-          {isLogin ? 'Belum punya akun?' : 'Sudah punya akun?'}{' '}
-          <button
-            type="button"
-            onClick={() => setMode(isLogin ? 'register' : 'login')}
-            className="font-semibold text-brand-600 hover:underline"
-          >
-            {isLogin ? 'Daftar' : 'Masuk'}
-          </button>
-        </p>
-      </form>
+          <Button type="submit" loading={submitting} className="w-full">
+            {isForgot ? 'Kirim link reset' : isLogin ? 'Masuk' : 'Daftar'}
+          </Button>
+
+          {isForgot ? (
+            <button
+              type="button"
+              onClick={() => switchMode('login')}
+              className="mx-auto flex items-center gap-1.5 text-sm font-semibold text-gray-600 hover:text-brand-600"
+            >
+              <ArrowLeft className="h-4 w-4" />
+              Kembali ke halaman masuk
+            </button>
+          ) : (
+            <p className="text-center text-sm text-gray-500">
+              {isLogin ? 'Belum punya akun?' : 'Sudah punya akun?'}{' '}
+              <button
+                type="button"
+                onClick={() => switchMode(isLogin ? 'register' : 'login')}
+                className="font-semibold text-brand-600 hover:underline"
+              >
+                {isLogin ? 'Daftar' : 'Masuk'}
+              </button>
+            </p>
+          )}
+        </form>
+      )}
     </div>
   )
 }
