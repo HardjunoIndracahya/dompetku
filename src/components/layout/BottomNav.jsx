@@ -1,18 +1,12 @@
 import { Home, List, Plus, PiggyBank, Sparkles } from 'lucide-react'
 
-function NavItem({ icon: Icon, label, active = false, disabled = false, onClick }) {
+function NavItem({ icon: Icon, label, active = false, onClick }) {
   return (
     <button
       onClick={onClick}
-      disabled={disabled}
       aria-current={active ? 'page' : undefined}
-      title={disabled ? `${label} (segera hadir)` : label}
       className={`flex flex-col items-center gap-0.5 rounded-2xl px-3 py-1.5 text-[10px] font-semibold transition ${
-        active
-          ? 'bg-brand-50 text-brand-700'
-          : disabled
-            ? 'cursor-not-allowed text-gray-300'
-            : 'text-gray-500 hover:text-brand-700'
+        active ? 'bg-brand-50 text-brand-700' : 'text-gray-500 hover:text-brand-700'
       }`}
     >
       <Icon className="h-5 w-5" />
@@ -38,8 +32,13 @@ export default function BottomNav({ activeTab, onTabChange, onAdd }) {
       >
         <Plus className="h-6 w-6" strokeWidth={2.5} />
       </button>
-      <NavItem icon={PiggyBank} label="Tabungan" disabled />
-      <NavItem icon={Sparkles} label="AI" disabled />
+      <NavItem
+        icon={PiggyBank}
+        label="Tabungan"
+        active={activeTab === 'savings'}
+        onClick={() => onTabChange('savings')}
+      />
+      <NavItem icon={Sparkles} label="AI" active={activeTab === 'ai'} onClick={() => onTabChange('ai')} />
     </nav>
   )
 }

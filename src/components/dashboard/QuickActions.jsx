@@ -16,18 +16,12 @@ function ActionButton({ icon: Icon, label, className, onClick, disabled, title }
   )
 }
 
-export default function QuickActions({ onExpense, onIncome }) {
+export default function QuickActions({ onExpense, onIncome, onAskAI }) {
   return (
     <div className="mx-4 mt-5 grid grid-cols-3 gap-2.5">
       <ActionButton icon={ArrowUpRight} label="Keluar" className="bg-[#f2675a]" onClick={onExpense} />
       <ActionButton icon={ArrowDownLeft} label="Masuk" className="bg-brand-600" onClick={onIncome} />
-      <ActionButton
-        icon={Sparkles}
-        label="Tanya AI"
-        className="bg-violet-500"
-        disabled
-        title="Segera hadir"
-      />
+      <ActionButton icon={Sparkles} label="Tanya AI" className="bg-violet-500" onClick={onAskAI} />
     </div>
   )
 }

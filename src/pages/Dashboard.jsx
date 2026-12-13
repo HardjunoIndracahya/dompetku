@@ -8,9 +8,14 @@ import MonthlyChart from '../components/dashboard/MonthlyChart'
 import WalletSection from '../components/wallets/WalletSection'
 import SyncBalanceModal from '../components/wallets/SyncBalanceModal'
 import ManageWalletsModal from '../components/wallets/ManageWalletsModal'
+import SavingsBanner from '../components/savings/SavingsBanner'
+import CreateGoalModal from '../components/savings/CreateGoalModal'
+import AddSavingsModal from '../components/savings/AddSavingsModal'
 import TransactionModal from '../components/transactions/TransactionModal'
 import RecentTransactions from '../components/transactions/RecentTransactions'
 import HistoryPage from './HistoryPage'
+import SavingsPage from './SavingsPage'
+import AIPage from './AIPage'
 import { useAuth } from '../context/AuthContext'
 import { useFinanceData } from '../hooks/useFinanceData'
 
@@ -21,10 +26,12 @@ export default function Dashboard() {
   const {
     wallets,
     transactions,
+    savingsGoals,
     monthly,
     monthlySeries,
     categoryBreakdown,
     totalBalance,
+    totalSaved,
     loading,
     refresh,
   } = useFinanceData(user?.id)
@@ -35,6 +42,9 @@ export default function Dashboard() {
   const [txModal, setTxModal] = useState({ open: false, type: 'expense' })
   const [syncWallet, setSyncWallet] = useState(null)
   const [walletModal, setWalletModal] = useState({ open: false, mode: 'manage' })
+  const [createGoalOpen, setCreateGoalOpen] = useState(false)
+  const [addSavingsGoal, setAddSavingsGoal] = useState(null)
+  const [aiMessages, setAiMessages] = useState([])
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -58,22 +68,28 @@ export default function Dashboard() {
   const openTx = (type) => setTxModal({ open: true, type })
   const openCreateWallet = () => {
     setTxModal((m) => ({ ...m, open: false }))
+    setAddSavingsGoal(null)
     setWalletModal({ open: true, mode: 'create' })
   }
 
   return (
     <div className="mx-auto min-h-screen max-w-md bg-gray-50 pb-24">
-      {tab === 'home' ? (
+      {tab === 'home' && (
         <>
           <Header />
           <SummaryCard
             totalBalance={totalBalance}
+            totalSaved={totalSaved}
             monthly={monthly}
             loading={loading}
             hidden={hidden}
             onToggleHidden={toggleHidden}
           />
-          <QuickActions onExpense={() => openTx('expense')} onIncome={() => openTx('income')} />
+          <QuickActions
+            onExpense={() => openTx('expense')}
+            onIncome={() => openTx('income')}
+            onAskAI={() => setTab('ai')}
+          />
           <WalletSection
             wallets={wallets}
             loading={loading}
@@ -81,6 +97,13 @@ export default function Dashboard() {
             onSyncBalance={setSyncWallet}
             onManage={() => setWalletModal({ open: true, mode: 'manage' })}
             onCreate={openCreateWallet}
+          />
+          <SavingsBanner
+            goals={savingsGoals}
+            totalSaved={totalSaved}
+            hidden={hidden}
+            onOpenTab={() => setTab('savings')}
+            onCreate={() => setCreateGoalOpen(true)}
           />
           <CategoryBreakdown breakdown={categoryBreakdown} loading={loading} hidden={hidden} />
           <MonthlyChart series={monthlySeries} loading={loading} hidden={hidden} />
@@ -91,8 +114,35 @@ export default function Dashboard() {
             onSeeAll={() => setTab('history')}
           />
         </>
-      ) : (
+      )}
+
+      {tab === 'history' && (
         <HistoryPage wallets={wallets} version={dataVersion} onChanged={refreshHome} />
+      )}
+
+      {tab === 'savings' && (
+        <SavingsPage
+          goals={savingsGoals}
+          totalSaved={totalSaved}
+          loading={loading}
+          hidden={hidden}
+          onCreateGoal={() => setCreateGoalOpen(true)}
+          onAddFunds={setAddSavingsGoal}
+          onChanged={handleDataChanged}
+        />
+      )}
+
+      {tab === 'ai' && (
+        <AIPage
+          wallets={wallets}
+          totalBalance={totalBalance}
+          monthly={monthly}
+          categoryBreakdown={categoryBreakdown}
+          savingsGoals={savingsGoals}
+          totalSaved={totalSaved}
+          messages={aiMessages}
+          onMessagesChange={setAiMessages}
+        />
       )}
 
       <BottomNav activeTab={tab} onTabChange={setTab} onAdd={() => openTx('expense')} />
@@ -112,6 +162,18 @@ export default function Dashboard() {
         wallets={wallets}
         onClose={() => setWalletModal((m) => ({ ...m, open: false }))}
         onChanged={handleDataChanged}
+      />
+      <CreateGoalModal
+        open={createGoalOpen}
+        onClose={() => setCreateGoalOpen(false)}
+        onSaved={handleDataChanged}
+      />
+      <AddSavingsModal
+        goal={addSavingsGoal}
+        wallets={wallets}
+        onClose={() => setAddSavingsGoal(null)}
+        onSaved={handleDataChanged}
+        onCreateWallet={openCreateWallet}
       />
     </div>
   )

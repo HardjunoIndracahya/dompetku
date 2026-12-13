@@ -18,7 +18,17 @@ Aplikasi pencatat keuangan pribadi, mobile-first, dibuat dengan React (Vite), Ta
 - **Riwayat**: semua transaksi dikelompokkan per tanggal, dengan filter Bulan, Dompet, dan Tipe, plus pencarian catatan
 - **PWA**: bisa dipasang lewat "Add to Home Screen" (`vite-plugin-pwa`, mode standalone, warna tema `#10b981`)
 
-Tabungan, AI, dan tombol Tanya AI masih nonaktif.
+## Tahap 3 (selesai)
+
+- **Tabungan**: tab `Tabungan`, banner **Punya impian? / Buat** di Beranda, dan ringkasan `Ditabung` di kartu saldo
+- **Target tabungan**: buat target (nama & target nominal), hapus target, dan **Tambah Tabungan** dari dompet pilihan (otomatis memotong saldo dompet dan menambah `current_amount`)
+- **DompetKu AI**: tab `AI` & tombol **Tanya AI** di Beranda dengan chat interface, tombol cepat (quick prompts), indikator loading, dan rendering Markdown
+- **Backend proxy**: Vercel Serverless Function di `api/chat.js` yang memanggil Gemini REST API (`gemini-2.5-flash`) menggunakan `process.env.GEMINI_API_KEY` dengan konteks ringkas dompet, saldo, tabungan, dan pengeluaran bulan ini
+
+### Menjalankan AI di lokal / Vercel
+
+- Di Vercel, tambahkan `GEMINI_API_KEY` di **Project Settings → Environment Variables**.
+- Untuk mencoba `/api/chat` secara lokal, jalankan `vercel dev` dengan `GEMINI_API_KEY` di `.env` (perintah `npm run dev` hanya menjalankan frontend Vite tanpa serverless function).
 
 ### PWA
 
@@ -36,7 +46,7 @@ npm run dev
 
 ## Kebutuhan Supabase
 
-- Tabel `wallets` dan `transactions` sesuai skema, dengan RLS yang mengizinkan `select/insert/update/delete` jika `user_id = auth.uid()`.
+- Tabel `wallets`, `transactions`, dan `savings_goals` sesuai skema, dengan RLS yang mengizinkan `select/insert/update/delete` jika `user_id = auth.uid()`.
 - `transactions.wallet_id` harus berupa **foreign key** ke `wallets.id`. Query `wallets(name)` di daftar transaksi bergantung pada relasi ini.
 - Kalau FK diset `ON DELETE RESTRICT`, dompet yang masih punya transaksi tidak bisa dihapus. Aplikasi akan menampilkan pesan yang jelas.
 
@@ -54,9 +64,9 @@ Untuk jaminan atomik penuh, logika ini bisa dipindah ke trigger atau RPC Postgre
 ```
 src/
   lib/          supabase.js, format.js (Rupiah/tanggal), categories.js, walletIcons.js
-  services/     wallets.js, transactions.js   (semua akses Supabase)
+  services/     wallets.js, transactions.js, savings.js, ai.js
   context/      AuthContext, ToastContext
-  hooks/        useFinanceData.js
+  hooks/        useFinanceData.js, useMonthTransactions.js, useTransactionDelete.jsx
   components/
     ui/           Modal, Button, Field, AmountInput, Skeleton, EmptyState, ConfirmDialog
     auth/         AuthScreen
@@ -64,6 +74,10 @@ src/
     dashboard/    SummaryCard, QuickActions, CategoryBreakdown, MonthlyChart, MonthlyBarChart
     history/      HistoryFilters (MonthSwitcher)
     wallets/      WalletSection, WalletCard, SyncBalanceModal, ManageWalletsModal
+    savings/      SavingsBanner, GoalCard, CreateGoalModal, AddSavingsModal
     transactions/ TransactionModal, TransactionItem, RecentTransactions
-  pages/        Dashboard.jsx (tab shell + Beranda), HistoryPage.jsx
+    ai/           MarkdownMessage
+  pages/        Dashboard.jsx (tab shell + Beranda), HistoryPage.jsx, SavingsPage.jsx, AIPage.jsx
+api/
+  chat.js       Vercel Serverless Function (proxy ke Gemini REST API)
 ```

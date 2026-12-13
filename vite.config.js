@@ -37,6 +37,7 @@ export default defineConfig({
         // Only precache the app shell; Supabase API calls always go to the network.
         globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: '/index.html',
+        navigateFallbackDenylist: [/^\/api\//],
         cleanupOutdatedCaches: true,
       },
     }),

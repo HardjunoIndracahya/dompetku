@@ -4,7 +4,14 @@ import Skeleton from '../ui/Skeleton'
 
 export const HIDDEN_MASK = '••••••'
 
-export default function SummaryCard({ totalBalance, monthly, loading, hidden, onToggleHidden }) {
+export default function SummaryCard({
+  totalBalance,
+  totalSaved = 0,
+  monthly,
+  loading,
+  hidden,
+  onToggleHidden,
+}) {
   const show = (v) => (hidden ? HIDDEN_MASK : v)
 
   return (
@@ -28,21 +35,29 @@ export default function SummaryCard({ totalBalance, monthly, loading, hidden, on
         </p>
       )}
 
-      <div className="mt-4 grid grid-cols-2 gap-2">
+      <div className="mt-4 grid grid-cols-3 gap-2">
         <div className="rounded-xl bg-gray-50 px-3 py-2.5">
-          <p className="text-[11px] text-gray-500">Masuk {currentMonthShort()}</p>
+          <p className="truncate text-[11px] text-gray-500">Masuk {currentMonthShort()}</p>
           {loading ? (
-            <Skeleton className="mt-1 h-4 w-16" />
+            <Skeleton className="mt-1 h-4 w-14" />
           ) : (
-            <p className="text-sm font-bold text-brand-700">{show(formatCompact(monthly.income))}</p>
+            <p className="truncate text-sm font-bold text-brand-700">{show(formatCompact(monthly.income))}</p>
           )}
         </div>
         <div className="rounded-xl bg-gray-50 px-3 py-2.5">
-          <p className="text-[11px] text-gray-500">Keluar {currentMonthShort()}</p>
+          <p className="truncate text-[11px] text-gray-500">Keluar</p>
           {loading ? (
-            <Skeleton className="mt-1 h-4 w-16" />
+            <Skeleton className="mt-1 h-4 w-14" />
           ) : (
-            <p className="text-sm font-bold text-red-500">{show(formatCompact(monthly.expense))}</p>
+            <p className="truncate text-sm font-bold text-red-500">{show(formatCompact(monthly.expense))}</p>
+          )}
+        </div>
+        <div className="rounded-xl bg-gray-50 px-3 py-2.5">
+          <p className="truncate text-[11px] text-gray-500">Ditabung</p>
+          {loading ? (
+            <Skeleton className="mt-1 h-4 w-14" />
+          ) : (
+            <p className="truncate text-sm font-bold text-gray-900">{show(formatCompact(totalSaved))}</p>
           )}
         </div>
       </div>
