@@ -57,6 +57,39 @@ export function currentMonthShort(date = new Date()) {
   return new Intl.DateTimeFormat('id-ID', { month: 'short' }).format(date)
 }
 
+/** "Desember 2026" */
+export function formatMonthYear(date = new Date()) {
+  return new Intl.DateTimeFormat('id-ID', { month: 'long', year: 'numeric' }).format(date)
+}
+
+/** "2026-12" key for grouping by month */
+export function monthKey(value) {
+  if (value instanceof Date) {
+    return `${value.getFullYear()}-${String(value.getMonth() + 1).padStart(2, '0')}`
+  }
+  return String(value).slice(0, 7)
+}
+
+/** Parses YYYY-MM-DD as a local date */
+export function parseLocalDate(value) {
+  const [y, m, d] = String(value).slice(0, 10).split('-').map(Number)
+  return new Date(y, m - 1, d)
+}
+
+/** "Minggu, 13 Desember 2026" */
+export function formatLongDate(value) {
+  return new Intl.DateTimeFormat('id-ID', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(parseLocalDate(value))
+}
+
+export function addMonths(date, n) {
+  return new Date(date.getFullYear(), date.getMonth() + n, 1)
+}
+
 export function getGreeting(date = new Date()) {
   const h = date.getHours()
   if (h < 11) return 'Selamat pagi'

@@ -1,13 +1,17 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { fetchWallets } from '../services/wallets'
-import { fetchMonthlyTotals, fetchRecentTransactions } from '../services/transactions'
+import { fetchRecentTransactions, fetchTransactionsInRange } from '../services/transactions'
 import { useToast } from '../context/ToastContext'
+import { addMonths, getMonthRange } from '../lib/format'
+import { buildCategoryBreakdown, buildMonthlySeries } from '../lib/stats'
+
+const STATS_MONTHS = 6
 
 export function useFinanceData(userId) {
   const toast = useToast()
   const [wallets, setWallets] = useState([])
   const [transactions, setTransactions] = useState([])
-  const [monthly, setMonthly] = useState({ income: 0, expense: 0 })
+  const [statRows, setStatRows] = useState([])
   const [loading, setLoading] = useState(true)
 
   const refresh = useCallback(
@@ -15,14 +19,17 @@ export function useFinanceData(userId) {
       if (!userId) return
       if (!silent) setLoading(true)
       try {
-        const [w, t, m] = await Promise.all([
+        const now = new Date()
+        const { start } = getMonthRange(addMonths(now, -(STATS_MONTHS - 1)))
+        const { end } = getMonthRange(now)
+        const [w, t, rows] = await Promise.all([
           fetchWallets(),
           fetchRecentTransactions(10),
-          fetchMonthlyTotals(),
+          fetchTransactionsInRange(start, end, 'type, amount, category, transaction_date'),
         ])
         setWallets(w)
         setTransactions(t)
-        setMonthly(m)
+        setStatRows(rows)
       } catch (err) {
         toast.error(`Gagal memuat data: ${err.message}`)
       } finally {
@@ -37,6 +44,21 @@ export function useFinanceData(userId) {
   }, [refresh])
 
   const totalBalance = useMemo(() => wallets.reduce((sum, w) => sum + w.balance, 0), [wallets])
+  const monthlySeries = useMemo(() => buildMonthlySeries(statRows, STATS_MONTHS), [statRows])
+  const categoryBreakdown = useMemo(() => buildCategoryBreakdown(statRows), [statRows])
+  const monthly = useMemo(() => {
+    const current = monthlySeries[monthlySeries.length - 1]
+    return { income: current?.income ?? 0, expense: current?.expense ?? 0 }
+  }, [monthlySeries])
 
-  return { wallets, transactions, monthly, totalBalance, loading, refresh }
+  return {
+    wallets,
+    transactions,
+    monthly,
+    monthlySeries,
+    categoryBreakdown,
+    totalBalance,
+    loading,
+    refresh,
+  }
 }

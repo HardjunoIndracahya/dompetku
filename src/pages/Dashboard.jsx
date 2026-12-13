@@ -1,13 +1,16 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import Header from '../components/layout/Header'
 import BottomNav from '../components/layout/BottomNav'
 import SummaryCard from '../components/dashboard/SummaryCard'
 import QuickActions from '../components/dashboard/QuickActions'
+import CategoryBreakdown from '../components/dashboard/CategoryBreakdown'
+import MonthlyChart from '../components/dashboard/MonthlyChart'
 import WalletSection from '../components/wallets/WalletSection'
 import SyncBalanceModal from '../components/wallets/SyncBalanceModal'
 import ManageWalletsModal from '../components/wallets/ManageWalletsModal'
 import TransactionModal from '../components/transactions/TransactionModal'
 import RecentTransactions from '../components/transactions/RecentTransactions'
+import HistoryPage from './HistoryPage'
 import { useAuth } from '../context/AuthContext'
 import { useFinanceData } from '../hooks/useFinanceData'
 
@@ -15,14 +18,36 @@ const HIDE_KEY = 'dompetku:hideBalance'
 
 export default function Dashboard() {
   const { user } = useAuth()
-  const { wallets, transactions, monthly, totalBalance, loading, refresh } = useFinanceData(user?.id)
+  const {
+    wallets,
+    transactions,
+    monthly,
+    monthlySeries,
+    categoryBreakdown,
+    totalBalance,
+    loading,
+    refresh,
+  } = useFinanceData(user?.id)
 
+  const [tab, setTab] = useState('home')
+  const [dataVersion, setDataVersion] = useState(0)
   const [hidden, setHidden] = useState(() => localStorage.getItem(HIDE_KEY) === '1')
   const [txModal, setTxModal] = useState({ open: false, type: 'expense' })
   const [syncWallet, setSyncWallet] = useState(null)
   const [walletModal, setWalletModal] = useState({ open: false, mode: 'manage' })
 
-  const silentRefresh = useCallback(() => refresh({ silent: true }), [refresh])
+  useEffect(() => {
+    window.scrollTo({ top: 0 })
+  }, [tab])
+
+  /** Called after any mutation: refresh home data and signal the history tab to re-fetch. */
+  const handleDataChanged = useCallback(() => {
+    refresh({ silent: true })
+    setDataVersion((v) => v + 1)
+  }, [refresh])
+
+  /** Used by history-tab deletes (history reloads itself). */
+  const refreshHome = useCallback(() => refresh({ silent: true }), [refresh])
 
   const toggleHidden = () =>
     setHidden((h) => {
@@ -38,42 +63,55 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto min-h-screen max-w-md bg-gray-50 pb-24">
-      <Header />
-      <SummaryCard
-        totalBalance={totalBalance}
-        monthly={monthly}
-        loading={loading}
-        hidden={hidden}
-        onToggleHidden={toggleHidden}
-      />
-      <QuickActions onExpense={() => openTx('expense')} onIncome={() => openTx('income')} />
-      <WalletSection
-        wallets={wallets}
-        loading={loading}
-        hidden={hidden}
-        onSyncBalance={setSyncWallet}
-        onManage={() => setWalletModal({ open: true, mode: 'manage' })}
-        onCreate={openCreateWallet}
-      />
-      <RecentTransactions transactions={transactions} loading={loading} onChanged={silentRefresh} />
+      {tab === 'home' ? (
+        <>
+          <Header />
+          <SummaryCard
+            totalBalance={totalBalance}
+            monthly={monthly}
+            loading={loading}
+            hidden={hidden}
+            onToggleHidden={toggleHidden}
+          />
+          <QuickActions onExpense={() => openTx('expense')} onIncome={() => openTx('income')} />
+          <WalletSection
+            wallets={wallets}
+            loading={loading}
+            hidden={hidden}
+            onSyncBalance={setSyncWallet}
+            onManage={() => setWalletModal({ open: true, mode: 'manage' })}
+            onCreate={openCreateWallet}
+          />
+          <CategoryBreakdown breakdown={categoryBreakdown} loading={loading} hidden={hidden} />
+          <MonthlyChart series={monthlySeries} loading={loading} hidden={hidden} />
+          <RecentTransactions
+            transactions={transactions}
+            loading={loading}
+            onChanged={handleDataChanged}
+            onSeeAll={() => setTab('history')}
+          />
+        </>
+      ) : (
+        <HistoryPage wallets={wallets} version={dataVersion} onChanged={refreshHome} />
+      )}
 
-      <BottomNav onAdd={() => openTx('expense')} />
+      <BottomNav activeTab={tab} onTabChange={setTab} onAdd={() => openTx('expense')} />
 
       <TransactionModal
         open={txModal.open}
         initialType={txModal.type}
         wallets={wallets}
         onClose={() => setTxModal((m) => ({ ...m, open: false }))}
-        onSaved={silentRefresh}
+        onSaved={handleDataChanged}
         onCreateWallet={openCreateWallet}
       />
-      <SyncBalanceModal wallet={syncWallet} onClose={() => setSyncWallet(null)} onSaved={silentRefresh} />
+      <SyncBalanceModal wallet={syncWallet} onClose={() => setSyncWallet(null)} onSaved={handleDataChanged} />
       <ManageWalletsModal
         open={walletModal.open}
         mode={walletModal.mode}
         wallets={wallets}
         onClose={() => setWalletModal((m) => ({ ...m, open: false }))}
-        onChanged={silentRefresh}
+        onChanged={handleDataChanged}
       />
     </div>
   )

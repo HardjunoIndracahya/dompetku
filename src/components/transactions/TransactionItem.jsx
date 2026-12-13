@@ -2,7 +2,7 @@ import { Trash2 } from 'lucide-react'
 import { getCategoryIcon } from '../../lib/categories'
 import { formatRupiah, formatShortDate } from '../../lib/format'
 
-export default function TransactionItem({ transaction, onDelete }) {
+export default function TransactionItem({ transaction, onDelete, showDate = true }) {
   const Icon = getCategoryIcon(transaction.category)
   const isIncome = transaction.type === 'income'
   const walletName = transaction.wallets?.name ?? 'Dompet terhapus'
@@ -22,7 +22,9 @@ export default function TransactionItem({ transaction, onDelete }) {
           {isIncome ? '+' : '-'}
           {formatRupiah(transaction.amount)}
         </p>
-        <p className="text-[11px] text-gray-400">{formatShortDate(transaction.transaction_date)}</p>
+        {showDate && (
+          <p className="text-[11px] text-gray-400">{formatShortDate(transaction.transaction_date)}</p>
+        )}
       </div>
       <button
         onClick={() => onDelete(transaction)}

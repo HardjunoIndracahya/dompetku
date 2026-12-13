@@ -11,7 +11,20 @@ Aplikasi pencatat keuangan pribadi, mobile-first, dibuat dengan React (Vite), Ta
 - 10 transaksi terbaru, dengan konfirmasi sebelum dihapus
 - Skeleton saat memuat, tampilan kosong (empty state), dan toast untuk error
 
-Navigasi Riwayat, Tabungan, AI, dan tombol Tanya AI masih nonaktif. Fitur ini dikerjakan di Tahap 2.
+## Tahap 2 (sudah ada)
+
+- **Pengeluaran [Bulan Tahun]**: rincian pengeluaran bulan ini per kategori, diurutkan dari yang terbesar, dengan persentase dan progress bar
+- **6 bulan terakhir**: grafik batang Masuk vs Keluar (recharts). Grafik dimuat terpisah (lazy) supaya halaman awal tetap ringan
+- **Riwayat**: semua transaksi dikelompokkan per tanggal, dengan filter Bulan, Dompet, dan Tipe, plus pencarian catatan
+- **PWA**: bisa dipasang lewat "Add to Home Screen" (`vite-plugin-pwa`, mode standalone, warna tema `#10b981`)
+
+Tabungan, AI, dan tombol Tanya AI masih nonaktif.
+
+### PWA
+
+- Ikon ada di `public/`. Untuk membuat ulang, jalankan `node scripts/generate-icons.mjs`.
+- Service worker hanya dibuat saat `npm run build`. Untuk mencobanya, jalankan `npm run build` lalu `npm run preview`.
+- Agar bisa dipasang di HP, aplikasi harus diakses lewat **HTTPS**.
 
 ## Menjalankan
 
@@ -48,8 +61,9 @@ src/
     ui/           Modal, Button, Field, AmountInput, Skeleton, EmptyState, ConfirmDialog
     auth/         AuthScreen
     layout/       Header, BottomNav
-    dashboard/    SummaryCard, QuickActions
+    dashboard/    SummaryCard, QuickActions, CategoryBreakdown, MonthlyChart, MonthlyBarChart
+    history/      HistoryFilters (MonthSwitcher)
     wallets/      WalletSection, WalletCard, SyncBalanceModal, ManageWalletsModal
     transactions/ TransactionModal, TransactionItem, RecentTransactions
-  pages/        Dashboard.jsx
+  pages/        Dashboard.jsx (tab shell + Beranda), HistoryPage.jsx
 ```

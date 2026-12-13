@@ -1,0 +1,144 @@
+import { useMemo, useState } from 'react'
+import { ReceiptText, SearchX } from 'lucide-react'
+import HistoryFilters, { MonthSwitcher } from '../components/history/HistoryFilters'
+import TransactionItem from '../components/transactions/TransactionItem'
+import { TransactionListSkeleton } from '../components/transactions/RecentTransactions'
+import EmptyState from '../components/ui/EmptyState'
+import { useMonthTransactions } from '../hooks/useMonthTransactions'
+import { useTransactionDelete } from '../hooks/useTransactionDelete'
+import { formatCompact, formatLongDate, formatRupiah } from '../lib/format'
+
+const DEFAULT_FILTERS = { type: 'all', walletId: 'all', search: '' }
+
+function groupByDate(rows) {
+  const groups = []
+  const index = new Map()
+  for (const t of rows) {
+    const key = String(t.transaction_date).slice(0, 10)
+    if (!index.has(key)) {
+      const g = { date: key, items: [], net: 0 }
+      index.set(key, g)
+      groups.push(g)
+    }
+    const g = index.get(key)
+    g.items.push(t)
+    g.net += t.type === 'income' ? t.amount : -t.amount
+  }
+  return groups
+}
+
+export default function HistoryPage({ wallets, version, onChanged }) {
+  const [month, setMonth] = useState(() => {
+    const now = new Date()
+    return new Date(now.getFullYear(), now.getMonth(), 1)
+  })
+  const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const { rows, loading, reload } = useMonthTransactions(month, version)
+  const { requestDelete, dialog } = useTransactionDelete(() => {
+    reload()
+    onChanged()
+  })
+
+  const filtered = useMemo(() => {
+    const q = filters.search.trim().toLowerCase()
+    return rows.filter(
+      (t) =>
+        (filters.type === 'all' || t.type === filters.type) &&
+        (filters.walletId === 'all' || t.wallet_id === filters.walletId) &&
+        (!q || (t.note ?? '').toLowerCase().includes(q)),
+    )
+  }, [rows, filters])
+
+  const groups = useMemo(() => groupByDate(filtered), [filtered])
+  const totals = useMemo(
+    () =>
+      filtered.reduce(
+        (acc, t) => {
+          acc[t.type] += t.amount
+          return acc
+        },
+        { income: 0, expense: 0 },
+      ),
+    [filtered],
+  )
+
+  const hasActiveFilters =
+    filters.type !== 'all' || filters.walletId !== 'all' || filters.search.trim() !== ''
+
+  return (
+    <>
+      <header className="rounded-b-[2rem] bg-brand-600 px-5 pt-6 pb-20 text-white">
+        <h1 className="text-lg font-bold">Riwayat</h1>
+        <p className="text-xs text-white/80">Semua transaksi kamu</p>
+        <div className="mt-4">
+          <MonthSwitcher month={month} onChange={setMonth} />
+        </div>
+      </header>
+
+      <section className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-4 shadow-lg shadow-gray-200/70">
+        <HistoryFilters filters={filters} onChange={setFilters} wallets={wallets} />
+        <div className="mt-3 grid grid-cols-2 gap-2">
+          <div className="rounded-xl bg-gray-50 px-3 py-2">
+            <p className="text-[11px] text-gray-500">Masuk</p>
+            <p className="text-sm font-bold text-brand-700">{formatCompact(totals.income)}</p>
+          </div>
+          <div className="rounded-xl bg-gray-50 px-3 py-2">
+            <p className="text-[11px] text-gray-500">Keluar</p>
+            <p className="text-sm font-bold text-red-500">{formatCompact(totals.expense)}</p>
+          </div>
+        </div>
+      </section>
+
+      <div className="mt-5 space-y-4">
+        {loading ? (
+          <div className="mx-4 overflow-hidden rounded-2xl border border-gray-100 bg-white">
+            <TransactionListSkeleton rows={6} />
+          </div>
+        ) : groups.length === 0 ? (
+          <div className="mx-4 rounded-2xl border border-gray-100 bg-white">
+            {hasActiveFilters ? (
+              <EmptyState
+                icon={SearchX}
+                title="Tidak ada transaksi yang cocok"
+                description="Coba ubah filter atau kata kunci pencarian."
+                action={
+                  <button
+                    onClick={() => setFilters(DEFAULT_FILTERS)}
+                    className="text-sm font-semibold text-brand-600 hover:underline"
+                  >
+                    Reset filter
+                  </button>
+                }
+              />
+            ) : (
+              <EmptyState
+                icon={ReceiptText}
+                title="Belum ada transaksi di bulan ini"
+                description="Transaksi yang kamu catat akan muncul di sini."
+              />
+            )}
+          </div>
+        ) : (
+          groups.map((g) => (
+            <section key={g.date}>
+              <div className="mb-1.5 flex items-center justify-between px-5">
+                <h2 className="text-xs font-semibold text-gray-500">{formatLongDate(g.date)}</h2>
+                <span className={`text-xs font-semibold ${g.net >= 0 ? 'text-brand-600' : 'text-red-500'}`}>
+                  {g.net >= 0 ? '+' : ''}
+                  {formatRupiah(g.net)}
+                </span>
+              </div>
+              <ul className="mx-4 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white">
+                {g.items.map((t) => (
+                  <TransactionItem key={t.id} transaction={t} onDelete={requestDelete} showDate={false} />
+                ))}
+              </ul>
+            </section>
+          ))
+        )}
+      </div>
+
+      {dialog}
+    </>
+  )
+}

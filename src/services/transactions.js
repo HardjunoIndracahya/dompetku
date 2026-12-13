@@ -4,10 +4,36 @@ import { adjustWalletBalance } from './wallets'
 
 const signedAmount = (type, amount) => (type === 'income' ? Number(amount) : -Number(amount))
 
+const PAGE_SIZE = 1000
+const LIST_COLUMNS =
+  'id, wallet_id, type, amount, category, note, transaction_date, created_at, wallets(name)'
+
+/**
+ * Fetches every transaction with transaction_date in [start, end] (YYYY-MM-DD),
+ * paging past Supabase's default 1000-row limit.
+ */
+export async function fetchTransactionsInRange(start, end, columns = LIST_COLUMNS) {
+  const rows = []
+  for (let from = 0; ; from += PAGE_SIZE) {
+    const { data, error } = await supabase
+      .from('transactions')
+      .select(columns)
+      .gte('transaction_date', start)
+      .lte('transaction_date', end)
+      .order('transaction_date', { ascending: false })
+      .order('created_at', { ascending: false })
+      .range(from, from + PAGE_SIZE - 1)
+    if (error) throw error
+    rows.push(...(data ?? []))
+    if (!data || data.length < PAGE_SIZE) break
+  }
+  return rows.map((t) => ({ ...t, amount: Number(t.amount) || 0 }))
+}
+
 export async function fetchRecentTransactions(limit = 10) {
   const { data, error } = await supabase
     .from('transactions')
-    .select('id, wallet_id, type, amount, category, note, transaction_date, created_at, wallets(name)')
+    .select(LIST_COLUMNS)
     .order('transaction_date', { ascending: false })
     .order('created_at', { ascending: false })
     .limit(limit)

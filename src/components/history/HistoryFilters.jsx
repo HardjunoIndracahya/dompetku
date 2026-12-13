@@ -1,0 +1,94 @@
+import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
+import { addMonths, formatMonthYear } from '../../lib/format'
+import { inputClass } from '../ui/Field'
+
+const TYPES = [
+  { value: 'all', label: 'Semua' },
+  { value: 'income', label: 'Masuk' },
+  { value: 'expense', label: 'Keluar' },
+]
+
+export function MonthSwitcher({ month, onChange }) {
+  const now = new Date()
+  const isCurrentOrLater =
+    month.getFullYear() > now.getFullYear() ||
+    (month.getFullYear() === now.getFullYear() && month.getMonth() >= now.getMonth())
+
+  return (
+    <div className="flex items-center justify-between rounded-2xl bg-white/15 p-1">
+      <button
+        onClick={() => onChange(addMonths(month, -1))}
+        className="rounded-xl p-2 hover:bg-white/15"
+        aria-label="Bulan sebelumnya"
+      >
+        <ChevronLeft className="h-5 w-5" />
+      </button>
+      <span className="text-sm font-semibold capitalize">{formatMonthYear(month)}</span>
+      <button
+        onClick={() => onChange(addMonths(month, 1))}
+        disabled={isCurrentOrLater}
+        className="rounded-xl p-2 hover:bg-white/15 disabled:opacity-30 disabled:hover:bg-transparent"
+        aria-label="Bulan berikutnya"
+      >
+        <ChevronRight className="h-5 w-5" />
+      </button>
+    </div>
+  )
+}
+
+export default function HistoryFilters({ filters, onChange, wallets }) {
+  const set = (key, value) => onChange({ ...filters, [key]: value })
+
+  return (
+    <div className="space-y-3">
+      <div className="relative">
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <input
+          type="search"
+          placeholder="Cari catatan…"
+          value={filters.search}
+          onChange={(e) => set('search', e.target.value)}
+          className={`${inputClass} pr-9 pl-10 [&::-webkit-search-cancel-button]:hidden`}
+        />
+        {filters.search && (
+          <button
+            onClick={() => set('search', '')}
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-gray-400 hover:bg-gray-100"
+            aria-label="Hapus pencarian"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        )}
+      </div>
+
+      <div className="flex gap-2">
+        <div className="grid flex-1 grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1">
+          {TYPES.map((t) => (
+            <button
+              key={t.value}
+              onClick={() => set('type', t.value)}
+              className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+                filters.type === t.value ? 'bg-white text-brand-700 shadow-sm' : 'text-gray-500'
+              }`}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <select
+          value={filters.walletId}
+          onChange={(e) => set('walletId', e.target.value)}
+          className="w-32 rounded-xl border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 outline-none focus:border-brand-500"
+          aria-label="Filter dompet"
+        >
+          <option value="all">Semua dompet</option>
+          {wallets.map((w) => (
+            <option key={w.id} value={w.id}>
+              {w.name}
+            </option>
+          ))}
+        </select>
+      </div>
+    </div>
+  )
+}
