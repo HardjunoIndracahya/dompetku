@@ -1,0 +1,85 @@
+import { supabase } from '../lib/supabase'
+import { getMonthRange } from '../lib/format'
+import { adjustWalletBalance } from './wallets'
+
+const signedAmount = (type, amount) => (type === 'income' ? Number(amount) : -Number(amount))
+
+export async function fetchRecentTransactions(limit = 10) {
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('id, wallet_id, type, amount, category, note, transaction_date, created_at, wallets(name)')
+    .order('transaction_date', { ascending: false })
+    .order('created_at', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return (data ?? []).map((t) => ({ ...t, amount: Number(t.amount) || 0 }))
+}
+
+export async function fetchMonthlyTotals(date = new Date()) {
+  const { start, end } = getMonthRange(date)
+  const { data, error } = await supabase
+    .from('transactions')
+    .select('type, amount')
+    .gte('transaction_date', start)
+    .lte('transaction_date', end)
+  if (error) throw error
+  return (data ?? []).reduce(
+    (acc, t) => {
+      if (t.type === 'income') acc.income += Number(t.amount) || 0
+      else if (t.type === 'expense') acc.expense += Number(t.amount) || 0
+      return acc
+    },
+    { income: 0, expense: 0 },
+  )
+}
+
+/**
+ * Inserts a transaction and applies it to the wallet balance.
+ * If the balance update fails, the inserted transaction is rolled back.
+ */
+export async function createTransaction({ userId, walletId, type, amount, category, note, date }) {
+  const { data: tx, error } = await supabase
+    .from('transactions')
+    .insert({
+      user_id: userId,
+      wallet_id: walletId,
+      type,
+      amount,
+      category,
+      note: note || null,
+      transaction_date: date,
+    })
+    .select('id')
+    .single()
+  if (error) throw error
+
+  try {
+    await adjustWalletBalance(walletId, signedAmount(type, amount))
+  } catch (balanceError) {
+    await supabase.from('transactions').delete().eq('id', tx.id)
+    throw balanceError
+  }
+  return tx
+}
+
+/**
+ * Reverts the transaction's effect on its wallet, then deletes it.
+ * If the delete fails, the wallet adjustment is reverted.
+ */
+export async function deleteTransaction(transactionId) {
+  const { data: tx, error: readError } = await supabase
+    .from('transactions')
+    .select('id, wallet_id, type, amount')
+    .eq('id', transactionId)
+    .single()
+  if (readError) throw readError
+
+  const revertDelta = -signedAmount(tx.type, tx.amount)
+  if (tx.wallet_id) await adjustWalletBalance(tx.wallet_id, revertDelta)
+
+  const { error: deleteError } = await supabase.from('transactions').delete().eq('id', transactionId)
+  if (deleteError) {
+    if (tx.wallet_id) await adjustWalletBalance(tx.wallet_id, -revertDelta).catch(() => {})
+    throw deleteError
+  }
+}

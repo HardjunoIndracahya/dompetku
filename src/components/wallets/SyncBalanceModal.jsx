@@ -1,0 +1,74 @@
+import { useEffect, useState } from 'react'
+import Modal from '../ui/Modal'
+import Button from '../ui/Button'
+import AmountInput from '../ui/AmountInput'
+import { Field } from '../ui/Field'
+import { formatRupiah } from '../../lib/format'
+import { setWalletBalance } from '../../services/wallets'
+import { useToast } from '../../context/ToastContext'
+
+export default function SyncBalanceModal({ wallet, onClose, onSaved }) {
+  const toast = useToast()
+  const [amount, setAmount] = useState('')
+  const [negative, setNegative] = useState(false)
+  const [saving, setSaving] = useState(false)
+
+  useEffect(() => {
+    if (wallet) {
+      setAmount(String(Math.abs(Math.round(wallet.balance))))
+      setNegative(wallet.balance < 0)
+    }
+  }, [wallet])
+
+  async function handleSave(e) {
+    e?.preventDefault()
+    if (amount === '') return toast.error('Masukkan saldo aktual.')
+    const next = Number(amount) * (negative ? -1 : 1)
+    setSaving(true)
+    try {
+      await setWalletBalance(wallet.id, next)
+      toast.success(`Saldo ${wallet.name} disamakan.`)
+      onSaved()
+      onClose()
+    } catch (err) {
+      toast.error(`Gagal memperbarui saldo: ${err.message}`)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Modal
+      open={Boolean(wallet)}
+      onClose={saving ? undefined : onClose}
+      title="Samakan saldo"
+      footer={
+        <Button className="w-full" loading={saving} onClick={handleSave}>
+          Simpan saldo
+        </Button>
+      }
+    >
+      {wallet && (
+        <form onSubmit={handleSave} className="space-y-4">
+          <p className="text-sm text-gray-500">
+            Sesuaikan saldo <span className="font-semibold text-gray-800">{wallet.name}</span> dengan saldo
+            sebenarnya. Saldo tercatat saat ini:{' '}
+            <span className="font-semibold text-gray-800">{formatRupiah(wallet.balance)}</span>.
+          </p>
+          <Field label="Saldo aktual">
+            <AmountInput value={amount} onChange={setAmount} large autoFocus />
+          </Field>
+          <label className="flex items-center gap-2 text-xs text-gray-500">
+            <input
+              type="checkbox"
+              checked={negative}
+              onChange={(e) => setNegative(e.target.checked)}
+              className="accent-red-500"
+            />
+            Saldo minus (mis. kartu kredit / utang)
+          </label>
+        </form>
+      )}
+    </Modal>
+  )
+}
