@@ -1,10 +1,12 @@
+import { motion } from 'framer-motion'
 import { PieChart } from 'lucide-react'
 import { SectionHeader } from '../wallets/WalletSection'
-import { HIDDEN_MASK } from './SummaryCard'
+import { PrivacyMask } from '../ui/AnimatedAmount'
 import Skeleton from '../ui/Skeleton'
 import EmptyState from '../ui/EmptyState'
 import { getCategoryIcon } from '../../lib/categories'
 import { formatMonthYear, formatRupiah } from '../../lib/format'
+import { LIST_ITEM, LIST_STAGGER } from '../../lib/motion'
 
 const pct = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 })
 
@@ -35,11 +37,16 @@ export default function CategoryBreakdown({ breakdown, loading, hidden }) {
             description="Rincian per kategori akan muncul setelah kamu mencatat pengeluaran."
           />
         ) : (
-          <ul className="space-y-4">
+          <motion.ul
+            variants={LIST_STAGGER}
+            initial="hidden"
+            animate="visible"
+            className="space-y-4"
+          >
             {breakdown.items.map(({ category, amount, percent }) => {
               const Icon = getCategoryIcon(category)
               return (
-                <li key={category} className="flex items-center gap-3">
+                <motion.li key={category} variants={LIST_ITEM} className="flex items-center gap-3">
                   <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
                     <Icon className="h-4 w-4" />
                   </div>
@@ -50,20 +57,22 @@ export default function CategoryBreakdown({ breakdown, loading, hidden }) {
                         <span className="text-xs text-gray-400">{pct.format(percent)}%</span>
                       </p>
                       <p className="shrink-0 text-sm font-bold text-gray-900">
-                        {hidden ? HIDDEN_MASK : formatRupiah(amount)}
+                        <PrivacyMask hidden={hidden}>{formatRupiah(amount)}</PrivacyMask>
                       </p>
                     </div>
                     <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
-                      <div
-                        className="h-full rounded-full bg-[#d9645a] transition-[width] duration-500"
-                        style={{ width: `${Math.max(percent, 2)}%` }}
+                      <motion.div
+                        className="h-full rounded-full bg-[#d9645a]"
+                        initial={{ width: '0%' }}
+                        animate={{ width: `${Math.max(percent, 2)}%` }}
+                        transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                       />
                     </div>
                   </div>
-                </li>
+                </motion.li>
               )
             })}
-          </ul>
+          </motion.ul>
         )}
       </div>
     </section>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Wallet } from 'lucide-react'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
@@ -14,6 +14,9 @@ export default function AddSavingsModal({ goal, wallets, onClose, onSaved, onCre
   const [amount, setAmount] = useState('')
   const [walletId, setWalletId] = useState('')
   const [saving, setSaving] = useState(false)
+  const lastGoalRef = useRef(goal)
+  if (goal) lastGoalRef.current = goal
+  const displayGoal = goal ?? lastGoalRef.current
 
   useEffect(() => {
     if (goal) {
@@ -25,7 +28,7 @@ export default function AddSavingsModal({ goal, wallets, onClose, onSaved, onCre
 
   const selectedWallet = wallets.find((w) => w.id === walletId)
   const numericAmount = Number(amount) || 0
-  const remaining = goal ? Math.max(goal.target_amount - goal.current_amount, 0) : 0
+  const remaining = displayGoal ? Math.max(displayGoal.target_amount - displayGoal.current_amount, 0) : 0
   const exceedsBalance = selectedWallet && numericAmount > selectedWallet.balance
 
   async function handleSubmit(e) {
@@ -67,13 +70,15 @@ export default function AddSavingsModal({ goal, wallets, onClose, onSaved, onCre
           action={<Button onClick={onCreateWallet}>Tambah dompet</Button>}
         />
       ) : (
-        goal && (
+        displayGoal && (
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="rounded-2xl bg-brand-50 px-4 py-3">
-              <p className="text-xs text-brand-700">Target: {goal.name}</p>
+              <p className="text-xs text-brand-700">Target: {displayGoal.name}</p>
               <p className="mt-0.5 text-sm font-bold text-brand-800">
-                {formatRupiah(goal.current_amount)}{' '}
-                <span className="font-normal text-brand-700">/ {formatRupiah(goal.target_amount)}</span>
+                {formatRupiah(displayGoal.current_amount)}{' '}
+                <span className="font-normal text-brand-700">
+                  / {formatRupiah(displayGoal.target_amount)}
+                </span>
               </p>
               {remaining > 0 && (
                 <button

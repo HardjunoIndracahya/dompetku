@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import AmountInput from '../ui/AmountInput'
@@ -12,6 +12,9 @@ export default function SyncBalanceModal({ wallet, onClose, onSaved }) {
   const [amount, setAmount] = useState('')
   const [negative, setNegative] = useState(false)
   const [saving, setSaving] = useState(false)
+  const lastWalletRef = useRef(wallet)
+  if (wallet) lastWalletRef.current = wallet
+  const displayWallet = wallet ?? lastWalletRef.current
 
   useEffect(() => {
     if (wallet) {
@@ -48,12 +51,12 @@ export default function SyncBalanceModal({ wallet, onClose, onSaved }) {
         </Button>
       }
     >
-      {wallet && (
+      {displayWallet && (
         <form onSubmit={handleSave} className="space-y-4">
           <p className="text-sm text-gray-500">
-            Sesuaikan saldo <span className="font-semibold text-gray-800">{wallet.name}</span> dengan saldo
+            Sesuaikan saldo <span className="font-semibold text-gray-800">{displayWallet.name}</span> dengan saldo
             sebenarnya. Saldo tercatat saat ini:{' '}
-            <span className="font-semibold text-gray-800">{formatRupiah(wallet.balance)}</span>.
+            <span className="font-semibold text-gray-800">{formatRupiah(displayWallet.balance)}</span>.
           </p>
           <Field label="Saldo aktual">
             <AmountInput value={amount} onChange={setAmount} large autoFocus />

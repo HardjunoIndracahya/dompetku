@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import Header from '../components/layout/Header'
 import BottomNav from '../components/layout/BottomNav'
 import SummaryCard from '../components/dashboard/SummaryCard'
@@ -18,6 +19,7 @@ import SavingsPage from './SavingsPage'
 import AIPage from './AIPage'
 import { useAuth } from '../context/AuthContext'
 import { useFinanceData } from '../hooks/useFinanceData'
+import { TAB_TRANSITION } from '../lib/motion'
 
 const HIDE_KEY = 'dompetku:hideBalance'
 
@@ -74,78 +76,93 @@ export default function Dashboard() {
 
   return (
     <div className="mx-auto min-h-screen max-w-md bg-gray-50 pb-24">
-      {tab === 'home' && (
-        <>
-          <Header />
-          <SummaryCard
-            totalBalance={totalBalance}
-            totalSaved={totalSaved}
-            monthly={monthly}
-            loading={loading}
-            hidden={hidden}
-            onToggleHidden={toggleHidden}
-          />
-          <QuickActions
-            onExpense={() => openTx('expense')}
-            onIncome={() => openTx('income')}
-            onAskAI={() => setTab('ai')}
-          />
-          <WalletSection
-            wallets={wallets}
-            loading={loading}
-            hidden={hidden}
-            onSyncBalance={setSyncWallet}
-            onManage={() => setWalletModal({ open: true, mode: 'manage' })}
-            onCreate={openCreateWallet}
-          />
-          <SavingsBanner
-            goals={savingsGoals}
-            totalSaved={totalSaved}
-            hidden={hidden}
-            onOpenTab={() => setTab('savings')}
-            onCreate={() => setCreateGoalOpen(true)}
-          />
-          <CategoryBreakdown breakdown={categoryBreakdown} loading={loading} hidden={hidden} />
-          <MonthlyChart series={monthlySeries} loading={loading} hidden={hidden} />
-          <RecentTransactions
-            transactions={transactions}
-            loading={loading}
-            onChanged={handleDataChanged}
-            onSeeAll={() => setTab('history')}
-          />
-        </>
-      )}
+      <AnimatePresence mode="wait" initial={false}>
+        <motion.div
+          key={tab}
+          initial={{ opacity: 0, y: 8 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={TAB_TRANSITION}
+        >
+          {tab === 'home' && (
+            <>
+              <Header />
+              <SummaryCard
+                totalBalance={totalBalance}
+                totalSaved={totalSaved}
+                monthly={monthly}
+                loading={loading}
+                hidden={hidden}
+                onToggleHidden={toggleHidden}
+              />
+              <QuickActions
+                onExpense={() => openTx('expense')}
+                onIncome={() => openTx('income')}
+                onAskAI={() => setTab('ai')}
+              />
+              <WalletSection
+                wallets={wallets}
+                loading={loading}
+                hidden={hidden}
+                onSyncBalance={setSyncWallet}
+                onManage={() => setWalletModal({ open: true, mode: 'manage' })}
+                onCreate={openCreateWallet}
+              />
+              <SavingsBanner
+                goals={savingsGoals}
+                totalSaved={totalSaved}
+                hidden={hidden}
+                onOpenTab={() => setTab('savings')}
+                onCreate={() => setCreateGoalOpen(true)}
+              />
+              <CategoryBreakdown breakdown={categoryBreakdown} loading={loading} hidden={hidden} />
+              <MonthlyChart series={monthlySeries} loading={loading} hidden={hidden} />
+              <RecentTransactions
+                transactions={transactions}
+                loading={loading}
+                onChanged={handleDataChanged}
+                onSeeAll={() => setTab('history')}
+              />
+            </>
+          )}
 
-      {tab === 'history' && (
-        <HistoryPage wallets={wallets} version={dataVersion} onChanged={refreshHome} />
-      )}
+          {tab === 'history' && (
+            <HistoryPage wallets={wallets} version={dataVersion} onChanged={refreshHome} />
+          )}
 
-      {tab === 'savings' && (
-        <SavingsPage
-          goals={savingsGoals}
-          totalSaved={totalSaved}
-          loading={loading}
-          hidden={hidden}
-          onCreateGoal={() => setCreateGoalOpen(true)}
-          onAddFunds={setAddSavingsGoal}
-          onChanged={handleDataChanged}
-        />
-      )}
+          {tab === 'savings' && (
+            <SavingsPage
+              goals={savingsGoals}
+              totalSaved={totalSaved}
+              loading={loading}
+              hidden={hidden}
+              onCreateGoal={() => setCreateGoalOpen(true)}
+              onAddFunds={setAddSavingsGoal}
+              onChanged={handleDataChanged}
+            />
+          )}
 
-      {tab === 'ai' && (
-        <AIPage
-          wallets={wallets}
-          totalBalance={totalBalance}
-          monthly={monthly}
-          categoryBreakdown={categoryBreakdown}
-          savingsGoals={savingsGoals}
-          totalSaved={totalSaved}
-          messages={aiMessages}
-          onMessagesChange={setAiMessages}
-        />
-      )}
+          {tab === 'ai' && (
+            <AIPage
+              wallets={wallets}
+              totalBalance={totalBalance}
+              monthly={monthly}
+              categoryBreakdown={categoryBreakdown}
+              savingsGoals={savingsGoals}
+              totalSaved={totalSaved}
+              messages={aiMessages}
+              onMessagesChange={setAiMessages}
+            />
+          )}
+        </motion.div>
+      </AnimatePresence>
 
-      <BottomNav activeTab={tab} onTabChange={setTab} onAdd={() => openTx('expense')} />
+      <BottomNav
+        activeTab={tab}
+        onTabChange={setTab}
+        onAdd={() => openTx('expense')}
+        isAddOpen={txModal.open}
+      />
 
       <TransactionModal
         open={txModal.open}

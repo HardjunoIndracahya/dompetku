@@ -1,9 +1,11 @@
+import { AnimatePresence, motion } from 'framer-motion'
 import { ReceiptText } from 'lucide-react'
 import TransactionItem from './TransactionItem'
 import { SectionHeader } from '../wallets/WalletSection'
 import Skeleton from '../ui/Skeleton'
 import EmptyState from '../ui/EmptyState'
 import { useTransactionDelete } from '../../hooks/useTransactionDelete'
+import { LIST_STAGGER } from '../../lib/motion'
 
 export function TransactionListSkeleton({ rows = 4 }) {
   return (
@@ -47,11 +49,18 @@ export default function RecentTransactions({ transactions, loading, onChanged, o
             description="Catat pengeluaran atau pemasukan pertamamu lewat tombol + di bawah."
           />
         ) : (
-          <ul className="divide-y divide-gray-100">
-            {transactions.map((t) => (
-              <TransactionItem key={t.id} transaction={t} onDelete={requestDelete} />
-            ))}
-          </ul>
+          <motion.ul
+            variants={LIST_STAGGER}
+            initial="hidden"
+            animate="visible"
+            className="divide-y divide-gray-100"
+          >
+            <AnimatePresence initial={false}>
+              {transactions.map((t) => (
+                <TransactionItem key={t.id} transaction={t} onDelete={requestDelete} />
+              ))}
+            </AnimatePresence>
+          </motion.ul>
         )}
       </div>
       {dialog}

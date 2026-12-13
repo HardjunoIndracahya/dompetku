@@ -1,7 +1,9 @@
 import { useEffect } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
+import { SPRING_SHEET, SPRING_SNAPPY } from '../../lib/motion'
 
-/** Bottom-sheet modal (mobile) that centers on wider screens. */
+/** Spring bottom-sheet modal (mobile) that centers cleanly on wider screens. */
 export default function Modal({ open, onClose, title, children, footer }) {
   useEffect(() => {
     if (!open) return
@@ -15,25 +17,47 @@ export default function Modal({ open, onClose, title, children, footer }) {
     }
   }, [open, onClose])
 
-  if (!open) return null
-
   return (
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
-      <div className="animate-fade-in absolute inset-0 bg-black/40" onClick={onClose} />
-      <div className="animate-slide-up relative flex max-h-[90vh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-xl sm:rounded-3xl">
-        <div className="flex items-center justify-between px-5 pt-5 pb-3">
-          <h2 className="text-base font-bold text-gray-900">{title}</h2>
-          <button
+    <AnimatePresence>
+      {open && (
+        <div
+          className="fixed inset-0 z-50 flex items-end justify-center sm:items-center"
+          role="dialog"
+          aria-modal="true"
+        >
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.18, ease: 'easeOut' }}
+            className="absolute inset-0 bg-black/40 backdrop-blur-xs"
             onClick={onClose}
-            className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100"
-            aria-label="Tutup"
+          />
+          <motion.div
+            initial={{ y: '100%', opacity: 0.9 }}
+            animate={{ y: 0, opacity: 1 }}
+            exit={{ y: '100%', opacity: 0.9 }}
+            transition={SPRING_SHEET}
+            className="relative flex max-h-[90vh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
           >
-            <X className="h-5 w-5" />
-          </button>
+            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-gray-200 sm:hidden" />
+            <div className="flex items-center justify-between px-5 pt-4 pb-3 sm:pt-5">
+              <h2 className="text-base font-bold text-gray-900">{title}</h2>
+              <motion.button
+                whileTap={{ scale: 0.9 }}
+                transition={SPRING_SNAPPY}
+                onClick={onClose}
+                className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100"
+                aria-label="Tutup"
+              >
+                <X className="h-5 w-5" />
+              </motion.button>
+            </div>
+            <div className="overflow-y-auto px-5 pb-4">{children}</div>
+            {footer && <div className="border-t border-gray-100 px-5 py-4">{footer}</div>}
+          </motion.div>
         </div>
-        <div className="overflow-y-auto px-5 pb-4">{children}</div>
-        {footer && <div className="border-t border-gray-100 px-5 py-4">{footer}</div>}
-      </div>
-    </div>
+      )}
+    </AnimatePresence>
   )
 }

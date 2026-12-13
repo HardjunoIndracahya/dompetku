@@ -1,8 +1,10 @@
+import { motion } from 'framer-motion'
 import { Plus, Wallet } from 'lucide-react'
 import WalletCard from './WalletCard'
 import Skeleton from '../ui/Skeleton'
 import EmptyState from '../ui/EmptyState'
 import Button from '../ui/Button'
+import { SPRING_SNAPPY } from '../../lib/motion'
 
 export function SectionHeader({ title, action }) {
   return (
@@ -50,18 +52,22 @@ export default function WalletSection({ wallets, loading, hidden, onSyncBalance,
           />
         </div>
       ) : (
-        <div className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4 pb-1">
+        <div className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4 py-1">
           {wallets.map((w) => (
             <WalletCard key={w.id} wallet={w} hidden={hidden} onSyncBalance={onSyncBalance} />
           ))}
-          <button
+          <motion.button
+            type="button"
+            whileHover={{ y: -2 }}
+            whileTap={{ scale: 0.96 }}
+            transition={SPRING_SNAPPY}
             onClick={onCreate}
-            className="flex w-24 shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-gray-200 text-xs font-semibold text-gray-500 transition hover:border-brand-500 hover:text-brand-600"
+            className="flex w-24 shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-gray-200 text-xs font-semibold text-gray-500 transition-colors hover:border-brand-500 hover:text-brand-600"
             aria-label="Tambah dompet"
           >
             <Plus className="h-5 w-5" />
             Tambah
-          </button>
+          </motion.button>
         </div>
       )}
     </section>

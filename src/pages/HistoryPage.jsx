@@ -1,12 +1,15 @@
 import { useMemo, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
 import { ReceiptText, SearchX } from 'lucide-react'
 import HistoryFilters, { MonthSwitcher } from '../components/history/HistoryFilters'
 import TransactionItem from '../components/transactions/TransactionItem'
 import { TransactionListSkeleton } from '../components/transactions/RecentTransactions'
 import EmptyState from '../components/ui/EmptyState'
+import { AnimatedAmount } from '../components/ui/AnimatedAmount'
 import { useMonthTransactions } from '../hooks/useMonthTransactions'
 import { useTransactionDelete } from '../hooks/useTransactionDelete'
 import { formatCompact, formatLongDate, formatRupiah } from '../lib/format'
+import { LIST_STAGGER, SPRING_SNAPPY } from '../lib/motion'
 
 const DEFAULT_FILTERS = { type: 'all', walletId: 'all', search: '' }
 
@@ -75,19 +78,27 @@ export default function HistoryPage({ wallets, version, onChanged }) {
         </div>
       </header>
 
-      <section className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-4 shadow-lg shadow-gray-200/70">
+      <motion.section
+        whileHover={{ y: -2 }}
+        transition={SPRING_SNAPPY}
+        className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-4 shadow-lg shadow-gray-200/70"
+      >
         <HistoryFilters filters={filters} onChange={setFilters} wallets={wallets} />
         <div className="mt-3 grid grid-cols-2 gap-2">
           <div className="rounded-xl bg-gray-50 px-3 py-2">
             <p className="text-[11px] text-gray-500">Masuk</p>
-            <p className="text-sm font-bold text-brand-700">{formatCompact(totals.income)}</p>
+            <p className="text-sm font-bold text-brand-700">
+              <AnimatedAmount value={totals.income} formatter={formatCompact} animateOnMount={false} />
+            </p>
           </div>
           <div className="rounded-xl bg-gray-50 px-3 py-2">
             <p className="text-[11px] text-gray-500">Keluar</p>
-            <p className="text-sm font-bold text-red-500">{formatCompact(totals.expense)}</p>
+            <p className="text-sm font-bold text-red-500">
+              <AnimatedAmount value={totals.expense} formatter={formatCompact} animateOnMount={false} />
+            </p>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       <div className="mt-5 space-y-4">
         {loading ? (
@@ -119,22 +130,38 @@ export default function HistoryPage({ wallets, version, onChanged }) {
             )}
           </div>
         ) : (
-          groups.map((g) => (
-            <section key={g.date}>
-              <div className="mb-1.5 flex items-center justify-between px-5">
-                <h2 className="text-xs font-semibold text-gray-500">{formatLongDate(g.date)}</h2>
-                <span className={`text-xs font-semibold ${g.net >= 0 ? 'text-brand-600' : 'text-red-500'}`}>
-                  {g.net >= 0 ? '+' : ''}
-                  {formatRupiah(g.net)}
-                </span>
-              </div>
-              <ul className="mx-4 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white">
-                {g.items.map((t) => (
-                  <TransactionItem key={t.id} transaction={t} onDelete={requestDelete} showDate={false} />
-                ))}
-              </ul>
-            </section>
-          ))
+          <AnimatePresence initial={false}>
+            {groups.map((g) => (
+              <motion.section
+                key={g.date}
+                layout
+                initial={{ opacity: 0, y: 6 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
+                transition={{ duration: 0.2, ease: 'easeOut' }}
+              >
+                <div className="mb-1.5 flex items-center justify-between px-5">
+                  <h2 className="text-xs font-semibold text-gray-500">{formatLongDate(g.date)}</h2>
+                  <span className={`text-xs font-semibold ${g.net >= 0 ? 'text-brand-600' : 'text-red-500'}`}>
+                    {g.net >= 0 ? '+' : ''}
+                    {formatRupiah(g.net)}
+                  </span>
+                </div>
+                <motion.ul
+                  variants={LIST_STAGGER}
+                  initial="hidden"
+                  animate="visible"
+                  className="mx-4 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white"
+                >
+                  <AnimatePresence initial={false}>
+                    {g.items.map((t) => (
+                      <TransactionItem key={t.id} transaction={t} onDelete={requestDelete} showDate={false} />
+                    ))}
+                  </AnimatePresence>
+                </motion.ul>
+              </motion.section>
+            ))}
+          </AnimatePresence>
         )}
       </div>
 
