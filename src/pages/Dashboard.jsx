@@ -4,14 +4,21 @@ import Header from '../components/layout/Header'
 import BottomNav from '../components/layout/BottomNav'
 import SummaryCard from '../components/dashboard/SummaryCard'
 import QuickActions from '../components/dashboard/QuickActions'
+import AiQuickAddBar from '../components/dashboard/AiQuickAddBar'
+import BudgetCard from '../components/dashboard/BudgetCard'
+import HealthScoreCard from '../components/dashboard/HealthScoreCard'
 import CategoryBreakdown from '../components/dashboard/CategoryBreakdown'
 import MonthlyChart from '../components/dashboard/MonthlyChart'
 import WalletSection from '../components/wallets/WalletSection'
 import SyncBalanceModal from '../components/wallets/SyncBalanceModal'
 import ManageWalletsModal from '../components/wallets/ManageWalletsModal'
+import TransferModal from '../components/wallets/TransferModal'
 import SavingsBanner from '../components/savings/SavingsBanner'
 import CreateGoalModal from '../components/savings/CreateGoalModal'
 import AddSavingsModal from '../components/savings/AddSavingsModal'
+import BudgetModal from '../components/budget/BudgetModal'
+import SettingsDrawer from '../components/settings/SettingsDrawer'
+import PinSetupModal from '../components/security/PinSetupModal'
 import TransactionModal from '../components/transactions/TransactionModal'
 import RecentTransactions from '../components/transactions/RecentTransactions'
 import HistoryPage from './HistoryPage'
@@ -23,8 +30,8 @@ import { TAB_TRANSITION } from '../lib/motion'
 
 const HIDE_KEY = 'dompetku:hideBalance'
 
-export default function Dashboard() {
-  const { user } = useAuth()
+export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
+  const { user, monthlyBudget } = useAuth()
   const {
     wallets,
     transactions,
@@ -41,11 +48,20 @@ export default function Dashboard() {
   const [tab, setTab] = useState('home')
   const [dataVersion, setDataVersion] = useState(0)
   const [hidden, setHidden] = useState(() => localStorage.getItem(HIDE_KEY) === '1')
-  const [txModal, setTxModal] = useState({ open: false, type: 'expense' })
+  const [txModal, setTxModal] = useState({
+    open: false,
+    type: 'expense',
+    initialTab: 'manual',
+    transaction: null,
+  })
   const [syncWallet, setSyncWallet] = useState(null)
   const [walletModal, setWalletModal] = useState({ open: false, mode: 'manage' })
+  const [transferOpen, setTransferOpen] = useState(false)
   const [createGoalOpen, setCreateGoalOpen] = useState(false)
   const [addSavingsGoal, setAddSavingsGoal] = useState(null)
+  const [budgetOpen, setBudgetOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const [pinModal, setPinModal] = useState({ open: false, mode: 'enable' })
   const [aiMessages, setAiMessages] = useState([])
 
   useEffect(() => {
@@ -67,15 +83,26 @@ export default function Dashboard() {
       return !h
     })
 
-  const openTx = (type) => setTxModal({ open: true, type })
+  const openTx = (type = 'expense', initialTab = 'manual') =>
+    setTxModal({ open: true, type, initialTab, transaction: null })
+
+  const openEditTx = (transaction) =>
+    setTxModal({
+      open: true,
+      type: transaction.type || 'expense',
+      initialTab: 'manual',
+      transaction,
+    })
+
   const openCreateWallet = () => {
     setTxModal((m) => ({ ...m, open: false }))
+    setTransferOpen(false)
     setAddSavingsGoal(null)
     setWalletModal({ open: true, mode: 'create' })
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-md bg-gray-50 pb-24">
+    <div className="mx-auto min-h-screen max-w-md overflow-x-hidden bg-gray-50 pb-24 dark:bg-slate-950">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={tab}
@@ -86,7 +113,7 @@ export default function Dashboard() {
         >
           {tab === 'home' && (
             <>
-              <Header />
+              <Header onOpenSettings={() => setSettingsOpen(true)} />
               <SummaryCard
                 totalBalance={totalBalance}
                 totalSaved={totalSaved}
@@ -96,15 +123,17 @@ export default function Dashboard() {
                 onToggleHidden={toggleHidden}
               />
               <QuickActions
-                onExpense={() => openTx('expense')}
-                onIncome={() => openTx('income')}
+                onExpense={() => openTx('expense', 'manual')}
+                onIncome={() => openTx('income', 'manual')}
                 onAskAI={() => setTab('ai')}
               />
+              <AiQuickAddBar onOpen={() => openTx('expense', 'ai')} />
               <WalletSection
                 wallets={wallets}
                 loading={loading}
                 hidden={hidden}
                 onSyncBalance={setSyncWallet}
+                onTransfer={() => setTransferOpen(true)}
                 onManage={() => setWalletModal({ open: true, mode: 'manage' })}
                 onCreate={openCreateWallet}
               />
@@ -115,11 +144,27 @@ export default function Dashboard() {
                 onOpenTab={() => setTab('savings')}
                 onCreate={() => setCreateGoalOpen(true)}
               />
+              <BudgetCard
+                monthlyBudget={monthlyBudget}
+                currentExpense={monthly.expense}
+                loading={loading}
+                hidden={hidden}
+                onEditBudget={() => setBudgetOpen(true)}
+              />
+              <HealthScoreCard
+                monthly={monthly}
+                totalBalance={totalBalance}
+                totalSaved={totalSaved}
+                monthlyBudget={monthlyBudget}
+                loading={loading}
+                onOpenBudget={() => setBudgetOpen(true)}
+              />
               <CategoryBreakdown breakdown={categoryBreakdown} loading={loading} hidden={hidden} />
               <MonthlyChart series={monthlySeries} loading={loading} hidden={hidden} />
               <RecentTransactions
                 transactions={transactions}
                 loading={loading}
+                onEdit={openEditTx}
                 onChanged={handleDataChanged}
                 onSeeAll={() => setTab('history')}
               />
@@ -127,7 +172,12 @@ export default function Dashboard() {
           )}
 
           {tab === 'history' && (
-            <HistoryPage wallets={wallets} version={dataVersion} onChanged={refreshHome} />
+            <HistoryPage
+              wallets={wallets}
+              version={dataVersion}
+              onEdit={openEditTx}
+              onChanged={refreshHome}
+            />
           )}
 
           {tab === 'savings' && (
@@ -150,6 +200,7 @@ export default function Dashboard() {
               categoryBreakdown={categoryBreakdown}
               savingsGoals={savingsGoals}
               totalSaved={totalSaved}
+              monthlyBudget={monthlyBudget}
               messages={aiMessages}
               onMessagesChange={setAiMessages}
             />
@@ -160,15 +211,24 @@ export default function Dashboard() {
       <BottomNav
         activeTab={tab}
         onTabChange={setTab}
-        onAdd={() => openTx('expense')}
+        onAdd={() => openTx('expense', 'manual')}
         isAddOpen={txModal.open}
       />
 
       <TransactionModal
         open={txModal.open}
         initialType={txModal.type}
+        initialTab={txModal.initialTab}
+        transaction={txModal.transaction}
         wallets={wallets}
         onClose={() => setTxModal((m) => ({ ...m, open: false }))}
+        onSaved={handleDataChanged}
+        onCreateWallet={openCreateWallet}
+      />
+      <TransferModal
+        open={transferOpen}
+        wallets={wallets}
+        onClose={() => setTransferOpen(false)}
         onSaved={handleDataChanged}
         onCreateWallet={openCreateWallet}
       />
@@ -191,6 +251,20 @@ export default function Dashboard() {
         onClose={() => setAddSavingsGoal(null)}
         onSaved={handleDataChanged}
         onCreateWallet={openCreateWallet}
+      />
+      <BudgetModal open={budgetOpen} onClose={() => setBudgetOpen(false)} />
+      <SettingsDrawer
+        open={settingsOpen}
+        onClose={() => setSettingsOpen(false)}
+        pinEnabled={pinEnabled}
+        onOpenPinSetup={(mode) => setPinModal({ open: true, mode })}
+        onOpenBudget={() => setBudgetOpen(true)}
+      />
+      <PinSetupModal
+        open={pinModal.open}
+        mode={pinModal.mode}
+        onClose={() => setPinModal((m) => ({ ...m, open: false }))}
+        onChanged={onPinStatusChange}
       />
     </div>
   )

@@ -30,7 +30,7 @@ export default function Modal({ open, onClose, title, children, footer }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="absolute inset-0 bg-black/40 backdrop-blur-xs"
+            className="absolute inset-0 bg-black/45 backdrop-blur-xs dark:bg-black/65"
             onClick={onClose}
           />
           <motion.div
@@ -38,23 +38,25 @@ export default function Modal({ open, onClose, title, children, footer }) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0.9 }}
             transition={SPRING_SHEET}
-            className="relative flex max-h-[90vh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
+            className="relative flex max-h-[90vh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:border dark:border-slate-800 dark:bg-slate-900"
           >
-            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-gray-200 sm:hidden" />
+            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-gray-200 sm:hidden dark:bg-slate-700" />
             <div className="flex items-center justify-between px-5 pt-4 pb-3 sm:pt-5">
-              <h2 className="text-base font-bold text-gray-900">{title}</h2>
+              <h2 className="text-base font-bold text-gray-900 dark:text-slate-100">{title}</h2>
               <motion.button
                 whileTap={{ scale: 0.9 }}
                 transition={SPRING_SNAPPY}
                 onClick={onClose}
-                className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100"
+                className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-800"
                 aria-label="Tutup"
               >
                 <X className="h-5 w-5" />
               </motion.button>
             </div>
             <div className="overflow-y-auto px-5 pb-4">{children}</div>
-            {footer && <div className="border-t border-gray-100 px-5 py-4">{footer}</div>}
+            {footer && (
+              <div className="border-t border-gray-100 px-5 py-4 dark:border-slate-800">{footer}</div>
+            )}
           </motion.div>
         </div>
       )}

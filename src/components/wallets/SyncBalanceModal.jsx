@@ -53,15 +53,19 @@ export default function SyncBalanceModal({ wallet, onClose, onSaved }) {
     >
       {displayWallet && (
         <form onSubmit={handleSave} className="space-y-4">
-          <p className="text-sm text-gray-500">
-            Sesuaikan saldo <span className="font-semibold text-gray-800">{displayWallet.name}</span> dengan saldo
-            sebenarnya. Saldo tercatat saat ini:{' '}
-            <span className="font-semibold text-gray-800">{formatRupiah(displayWallet.balance)}</span>.
+          <p className="text-sm text-gray-500 dark:text-slate-400">
+            Sesuaikan saldo{' '}
+            <span className="font-semibold text-gray-800 dark:text-slate-100">{displayWallet.name}</span>{' '}
+            dengan saldo sebenarnya. Saldo tercatat saat ini:{' '}
+            <span className="font-semibold text-gray-800 dark:text-slate-100">
+              {formatRupiah(displayWallet.balance)}
+            </span>
+            .
           </p>
           <Field label="Saldo aktual">
             <AmountInput value={amount} onChange={setAmount} large autoFocus />
           </Field>
-          <label className="flex items-center gap-2 text-xs text-gray-500">
+          <label className="flex items-center gap-2 text-xs text-gray-500 dark:text-slate-400">
             <input
               type="checkbox"
               checked={negative}

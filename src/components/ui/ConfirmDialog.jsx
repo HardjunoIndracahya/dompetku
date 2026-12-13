@@ -26,7 +26,7 @@ export default function ConfirmDialog({
         </div>
       }
     >
-      <p className="text-sm text-gray-600">{message}</p>
+      <p className="text-sm text-gray-600 dark:text-slate-300">{message}</p>
     </Modal>
   )
 }

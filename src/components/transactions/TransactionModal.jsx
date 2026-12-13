@@ -1,19 +1,40 @@
-import { useEffect, useState } from 'react'
-import { Wallet } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { AnimatePresence, motion } from 'framer-motion'
+import { ArrowLeftRight, CheckCircle2, Sparkles, Trash2, Wallet } from 'lucide-react'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import AmountInput from '../ui/AmountInput'
 import EmptyState from '../ui/EmptyState'
+import ConfirmDialog from '../ui/ConfirmDialog'
 import { Field, Select, TextInput } from '../ui/Field'
 import { CATEGORIES } from '../../lib/categories'
-import { formatRupiah, toDateInputValue } from '../../lib/format'
-import { createTransaction } from '../../services/transactions'
+import { formatRupiah, toDateInputValue } from '../../utils/format'
+import { TRANSFER_CATEGORY } from '../../utils/finance'
+import { createTransaction, deleteTransaction, updateTransaction } from '../../services/transactions'
+import { parseTransactionWithAI } from '../../services/ai'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import { SPRING_SNAPPY } from '../../lib/motion'
 
 const DEFAULT_CATEGORY = { expense: 'Makan & minum', income: 'Gaji' }
 
-function initialForm(type, wallets) {
+const AI_EXAMPLES = [
+  'Makan ayam geprek 18rb pakai BCA',
+  'Dapat uang saku 200rb tunai',
+  'Beli bensin pertalite 35rb',
+]
+
+function initialForm(type, wallets, transaction) {
+  if (transaction) {
+    return {
+      type: transaction.type || 'expense',
+      amount: String(Math.round(Number(transaction.amount) || 0)),
+      walletId: transaction.wallet_id ?? wallets[0]?.id ?? '',
+      category: transaction.category || DEFAULT_CATEGORY[transaction.type || 'expense'],
+      note: transaction.note ?? '',
+      date: String(transaction.transaction_date ?? toDateInputValue()).slice(0, 10),
+    }
+  }
   return {
     type,
     amount: '',
@@ -24,20 +45,48 @@ function initialForm(type, wallets) {
   }
 }
 
-export default function TransactionModal({ open, initialType = 'expense', wallets, onClose, onSaved, onCreateWallet }) {
+export default function TransactionModal({
+  open,
+  initialType = 'expense',
+  initialTab = 'manual',
+  transaction = null,
+  wallets,
+  onClose,
+  onSaved,
+  onCreateWallet,
+}) {
   const { user } = useAuth()
   const toast = useToast()
-  const [form, setForm] = useState(() => initialForm(initialType, wallets))
+
+  const lastTxRef = useRef(transaction)
+  if (open) lastTxRef.current = transaction
+  const activeTx = open ? transaction : lastTxRef.current
+  const isEdit = Boolean(activeTx)
+
+  const [entryMode, setEntryMode] = useState('manual')
+  const [form, setForm] = useState(() => initialForm(initialType, wallets, transaction))
+  const [aiText, setAiText] = useState('')
+  const [parsing, setParsing] = useState(false)
+  const [aiFilled, setAiFilled] = useState(false)
   const [saving, setSaving] = useState(false)
+  const [confirmDelete, setConfirmDelete] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   useEffect(() => {
-    if (open) setForm(initialForm(initialType, wallets))
+    if (open) {
+      setForm(initialForm(initialType, wallets, transaction))
+      setEntryMode(transaction ? 'manual' : initialTab)
+      setAiText('')
+      setAiFilled(false)
+      setConfirmDelete(false)
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initialType])
+  }, [open, initialType, initialTab, transaction])
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
   const isExpense = form.type === 'expense'
   const selectedWallet = wallets.find((w) => w.id === form.walletId)
+  const isTransferEdit = isEdit && form.category === TRANSFER_CATEGORY
 
   function switchType(type) {
     setForm((f) => ({
@@ -45,6 +94,35 @@ export default function TransactionModal({ open, initialType = 'expense', wallet
       type,
       category: f.category === DEFAULT_CATEGORY[f.type] ? DEFAULT_CATEGORY[type] : f.category,
     }))
+  }
+
+  async function handleAiParse(e) {
+    e?.preventDefault()
+    const prompt = aiText.trim()
+    if (!prompt) return toast.error('Ketik kalimat transaksi terlebih dahulu.')
+    setParsing(true)
+    try {
+      const parsed = await parseTransactionWithAI({ text: prompt, wallets })
+      const matchedWallet =
+        wallets.find((w) => w.name.toLowerCase() === (parsed.walletName || '').toLowerCase()) ??
+        wallets[0]
+
+      setForm((f) => ({
+        ...f,
+        type: parsed.type,
+        amount: parsed.amount > 0 ? String(parsed.amount) : f.amount,
+        category: parsed.category || DEFAULT_CATEGORY[parsed.type],
+        walletId: matchedWallet?.id ?? f.walletId,
+        note: parsed.note || prompt,
+      }))
+      setAiFilled(true)
+      setEntryMode('manual')
+      toast.success('Berhasil dianalisis AI! Cek detail lalu tekan Simpan.')
+    } catch (err) {
+      toast.error(err.message)
+    } finally {
+      setParsing(false)
+    }
   }
 
   async function handleSubmit(e) {
@@ -56,16 +134,28 @@ export default function TransactionModal({ open, initialType = 'expense', wallet
 
     setSaving(true)
     try {
-      await createTransaction({
-        userId: user.id,
-        walletId: form.walletId,
-        type: form.type,
-        amount,
-        category: form.category,
-        note: form.note.trim(),
-        date: form.date,
-      })
-      toast.success(`${isExpense ? 'Pengeluaran' : 'Pemasukan'} ${formatRupiah(amount)} tercatat.`)
+      if (isEdit && activeTx) {
+        await updateTransaction(activeTx.id, {
+          walletId: form.walletId,
+          type: form.type,
+          amount,
+          category: form.category,
+          note: form.note.trim(),
+          date: form.date,
+        })
+        toast.success('Transaksi diperbarui dan saldo dompet disesuaikan.')
+      } else {
+        await createTransaction({
+          userId: user.id,
+          walletId: form.walletId,
+          type: form.type,
+          amount,
+          category: form.category,
+          note: form.note.trim(),
+          date: form.date,
+        })
+        toast.success(`${isExpense ? 'Pengeluaran' : 'Pemasukan'} ${formatRupiah(amount)} tercatat.`)
+      }
       onSaved()
       onClose()
     } catch (err) {
@@ -75,106 +165,299 @@ export default function TransactionModal({ open, initialType = 'expense', wallet
     }
   }
 
+  async function handleDelete() {
+    if (!activeTx) return
+    setDeleting(true)
+    try {
+      await deleteTransaction(activeTx.id)
+      toast.success('Transaksi dihapus dan saldo dompet dikembalikan.')
+      setConfirmDelete(false)
+      onSaved()
+      onClose()
+    } catch (err) {
+      toast.error(`Gagal menghapus transaksi: ${err.message}`)
+    } finally {
+      setDeleting(false)
+    }
+  }
+
+  const busy = saving || parsing || deleting
+
   return (
-    <Modal
-      open={open}
-      onClose={saving ? undefined : onClose}
-      title="Catat transaksi"
-      footer={
-        wallets.length > 0 && (
-          <Button
-            variant={isExpense ? 'expense' : 'primary'}
-            className="w-full"
-            loading={saving}
-            onClick={handleSubmit}
-          >
-            Simpan {isExpense ? 'pengeluaran' : 'pemasukan'}
-          </Button>
-        )
-      }
-    >
-      {wallets.length === 0 ? (
-        <EmptyState
-          icon={Wallet}
-          title="Belum ada dompet"
-          description="Buat dompet dulu sebelum mencatat transaksi."
-          action={<Button onClick={onCreateWallet}>Tambah dompet</Button>}
-        />
-      ) : (
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1">
-            {[
-              { value: 'expense', label: 'Keluar', active: 'bg-[#f2675a] text-white' },
-              { value: 'income', label: 'Masuk', active: 'bg-brand-600 text-white' },
-            ].map((t) => (
-              <button
-                key={t.value}
+    <>
+      <Modal
+        open={open && !confirmDelete}
+        onClose={busy ? undefined : onClose}
+        title={isEdit ? 'Edit transaksi' : 'Catat transaksi'}
+        footer={
+          wallets.length > 0 &&
+          entryMode === 'manual' &&
+          (isEdit ? (
+            <div className="flex gap-2.5">
+              <Button
                 type="button"
-                onClick={() => switchType(t.value)}
-                className={`rounded-lg py-2 text-sm font-semibold transition ${
-                  form.type === t.value ? `${t.active} shadow-sm` : 'text-gray-500'
-                }`}
+                variant="outline"
+                disabled={busy}
+                onClick={() => setConfirmDelete(true)}
+                className="border-red-200 text-red-500 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/50"
+                aria-label="Hapus transaksi"
               >
-                {t.label}
-              </button>
-            ))}
-          </div>
-
-          <Field label="Nominal">
-            <AmountInput value={form.amount} onChange={(v) => set('amount', v)} large autoFocus />
-          </Field>
-
-          <Field
-            label="Dompet"
-            hint={selectedWallet ? `Saldo saat ini: ${formatRupiah(selectedWallet.balance)}` : undefined}
-          >
-            <Select value={form.walletId} onChange={(e) => set('walletId', e.target.value)}>
-              {wallets.map((w) => (
-                <option key={w.id} value={w.id}>
-                  {w.name}
-                </option>
-              ))}
-            </Select>
-          </Field>
-
-          <div>
-            <span className="mb-1.5 block text-xs font-medium text-gray-600">Kategori</span>
-            <div className="grid grid-cols-4 gap-2">
-              {CATEGORIES.map(({ value, icon: Icon }) => {
-                const active = form.category === value
-                return (
-                  <button
-                    type="button"
-                    key={value}
-                    onClick={() => set('category', value)}
-                    className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center text-[10px] leading-tight font-medium transition ${
-                      active
-                        ? 'border-brand-500 bg-brand-50 text-brand-700'
-                        : 'border-gray-200 text-gray-500 hover:bg-gray-50'
-                    }`}
-                  >
-                    <Icon className="h-4 w-4" />
-                    {value}
-                  </button>
-                )
-              })}
+                <Trash2 className="h-4 w-4" />
+                Hapus
+              </Button>
+              <Button
+                variant={isExpense ? 'expense' : 'primary'}
+                className="flex-1"
+                loading={saving}
+                onClick={handleSubmit}
+              >
+                Simpan perubahan
+              </Button>
             </div>
+          ) : (
+            <Button
+              variant={isExpense ? 'expense' : 'primary'}
+              className="w-full"
+              loading={saving}
+              onClick={handleSubmit}
+            >
+              Simpan {isExpense ? 'pengeluaran' : 'pemasukan'}
+            </Button>
+          ))
+        }
+      >
+        {wallets.length === 0 ? (
+          <EmptyState
+            icon={Wallet}
+            title="Belum ada dompet"
+            description="Buat dompet dulu sebelum mencatat transaksi."
+            action={<Button onClick={onCreateWallet}>Tambah dompet</Button>}
+          />
+        ) : (
+          <div className="space-y-4">
+            {!isEdit && (
+              <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800">
+                {[
+                  { value: 'manual', label: 'Manual' },
+                  { value: 'ai', label: 'Ketik Cepat AI', icon: Sparkles },
+                ].map((m) => {
+                  const active = entryMode === m.value
+                  const Icon = m.icon
+                  return (
+                    <button
+                      key={m.value}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => setEntryMode(m.value)}
+                      className={`relative flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors ${
+                        active
+                          ? 'text-brand-700 dark:text-emerald-300'
+                          : 'text-gray-500 dark:text-slate-400'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="txEntryModePill"
+                          transition={SPRING_SNAPPY}
+                          className="absolute inset-0 rounded-lg bg-white shadow-xs dark:bg-slate-900"
+                        />
+                      )}
+                      {Icon && <Icon className="relative z-10 h-3.5 w-3.5 text-violet-500" />}
+                      <span className="relative z-10">{m.label}</span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+
+            <AnimatePresence mode="wait" initial={false}>
+              {entryMode === 'ai' && !isEdit ? (
+                <motion.form
+                  key="ai-form"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                  onSubmit={handleAiParse}
+                  className="space-y-4"
+                >
+                  <div className="rounded-2xl border border-violet-100 bg-violet-50/70 p-3.5 text-xs leading-relaxed text-violet-900 dark:border-violet-900/50 dark:bg-violet-950/40 dark:text-violet-200">
+                    Ketik transaksi seperti ngobrol biasa. AI otomatis mendeteksi nominal, kategori,
+                    tipe, dan dompetnya.
+                  </div>
+
+                  <Field label="Ceritakan transaksimu">
+                    <textarea
+                      rows={3}
+                      autoFocus
+                      disabled={parsing}
+                      placeholder="Contoh: Makan ayam geprek 18rb pakai BCA"
+                      value={aiText}
+                      onChange={(e) => setAiText(e.target.value)}
+                      className="w-full resize-none rounded-xl border border-gray-200 bg-white px-3.5 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-violet-900/50"
+                    />
+                  </Field>
+
+                  <div>
+                    <p className="mb-1.5 text-[11px] font-medium text-gray-400 dark:text-slate-500">
+                      Contoh cepat:
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {AI_EXAMPLES.map((ex) => (
+                        <motion.button
+                          key={ex}
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          transition={SPRING_SNAPPY}
+                          disabled={parsing}
+                          onClick={() => setAiText(ex)}
+                          className="rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-[11px] font-medium text-gray-600 transition-colors hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-violet-700"
+                        >
+                          {ex}
+                        </motion.button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <Button
+                    type="submit"
+                    loading={parsing}
+                    className="w-full !bg-violet-600 hover:!bg-violet-700"
+                  >
+                    <Sparkles className="h-4 w-4" />
+                    {parsing ? 'Menganalisis...' : 'Analisis dengan AI'}
+                  </Button>
+                </motion.form>
+              ) : (
+                <motion.form
+                  key="manual-form"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                  onSubmit={handleSubmit}
+                  className="space-y-4"
+                >
+                  {aiFilled && (
+                    <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                      <CheckCircle2 className="h-4 w-4 shrink-0" />
+                      <span>Diisi otomatis oleh AI — periksa lalu tekan Simpan.</span>
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800">
+                    {[
+                      { value: 'expense', label: 'Keluar', active: 'bg-[#f2675a] text-white' },
+                      { value: 'income', label: 'Masuk', active: 'bg-brand-600 text-white' },
+                    ].map((t) => (
+                      <button
+                        key={t.value}
+                        type="button"
+                        onClick={() => switchType(t.value)}
+                        className={`rounded-lg py-2 text-sm font-semibold transition ${
+                          form.type === t.value
+                            ? `${t.active} shadow-sm`
+                            : 'text-gray-500 dark:text-slate-400'
+                        }`}
+                      >
+                        {t.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  <Field label="Nominal">
+                    <AmountInput
+                      value={form.amount}
+                      onChange={(v) => set('amount', v)}
+                      large
+                      autoFocus={!isEdit && !aiFilled}
+                    />
+                  </Field>
+
+                  <Field
+                    label="Dompet"
+                    hint={selectedWallet ? `Saldo saat ini: ${formatRupiah(selectedWallet.balance)}` : undefined}
+                  >
+                    <Select value={form.walletId} onChange={(e) => set('walletId', e.target.value)}>
+                      {wallets.map((w) => (
+                        <option key={w.id} value={w.id}>
+                          {w.name}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
+
+                  <div>
+                    <span className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-slate-300">
+                      Kategori
+                    </span>
+                    <div className="grid grid-cols-4 gap-2">
+                      {isTransferEdit && (
+                        <button
+                          type="button"
+                          onClick={() => set('category', TRANSFER_CATEGORY)}
+                          className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center text-[10px] leading-tight font-medium transition ${
+                            form.category === TRANSFER_CATEGORY
+                              ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
+                              : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          <ArrowLeftRight className="h-4 w-4" />
+                          Transfer
+                        </button>
+                      )}
+                      {CATEGORIES.map(({ value, icon: Icon }) => {
+                        const active = form.category === value
+                        return (
+                          <button
+                            type="button"
+                            key={value}
+                            onClick={() => set('category', value)}
+                            className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center text-[10px] leading-tight font-medium transition ${
+                              active
+                                ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
+                                : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
+                            }`}
+                          >
+                            <Icon className="h-4 w-4" />
+                            {value}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  <Field label="Catatan (opsional)">
+                    <TextInput
+                      placeholder="mis. Makan siang di warteg"
+                      value={form.note}
+                      maxLength={120}
+                      onChange={(e) => set('note', e.target.value)}
+                    />
+                  </Field>
+
+                  <Field label="Tanggal">
+                    <TextInput type="date" value={form.date} onChange={(e) => set('date', e.target.value)} />
+                  </Field>
+                </motion.form>
+              )}
+            </AnimatePresence>
           </div>
+        )}
+      </Modal>
 
-          <Field label="Catatan (opsional)">
-            <TextInput
-              placeholder="mis. Makan siang di warteg"
-              value={form.note}
-              maxLength={120}
-              onChange={(e) => set('note', e.target.value)}
-            />
-          </Field>
-
-          <Field label="Tanggal">
-            <TextInput type="date" value={form.date} onChange={(e) => set('date', e.target.value)} />
-          </Field>
-        </form>
-      )}
-    </Modal>
+      <ConfirmDialog
+        open={confirmDelete}
+        title="Hapus transaksi?"
+        message={
+          activeTx
+            ? `${activeTx.category} ${activeTx.type === 'income' ? '+' : '-'}${formatRupiah(activeTx.amount)} akan dihapus dan saldo ${activeTx.wallets?.name ?? 'dompet'} akan ${activeTx.type === 'income' ? 'dikurangi' : 'dikembalikan'}.`
+            : ''
+        }
+        loading={deleting}
+        onConfirm={handleDelete}
+        onClose={() => setConfirmDelete(false)}
+      />
+    </>
   )
 }

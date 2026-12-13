@@ -9,7 +9,7 @@ import { LIST_STAGGER } from '../../lib/motion'
 
 export function TransactionListSkeleton({ rows = 4 }) {
   return (
-    <ul className="divide-y divide-gray-100">
+    <ul className="divide-y divide-gray-100 dark:divide-slate-800">
       {Array.from({ length: rows }, (_, i) => (
         <li key={i} className="flex items-center gap-3 px-4 py-3">
           <Skeleton className="h-9 w-9 rounded-xl" />
@@ -24,7 +24,7 @@ export function TransactionListSkeleton({ rows = 4 }) {
   )
 }
 
-export default function RecentTransactions({ transactions, loading, onChanged, onSeeAll }) {
+export default function RecentTransactions({ transactions, loading, onEdit, onChanged, onSeeAll }) {
   const { requestDelete, dialog } = useTransactionDelete(onChanged)
 
   return (
@@ -33,13 +33,16 @@ export default function RecentTransactions({ transactions, loading, onChanged, o
         title="Transaksi terbaru"
         action={
           onSeeAll && (
-            <button onClick={onSeeAll} className="text-xs font-semibold text-brand-600 hover:underline">
+            <button
+              onClick={onSeeAll}
+              className="text-xs font-semibold text-brand-600 hover:underline dark:text-emerald-400"
+            >
               Semua
             </button>
           )
         }
       />
-      <div className="mx-4 overflow-hidden rounded-2xl border border-gray-100 bg-white">
+      <div className="mx-4 overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
         {loading ? (
           <TransactionListSkeleton />
         ) : transactions.length === 0 ? (
@@ -53,11 +56,11 @@ export default function RecentTransactions({ transactions, loading, onChanged, o
             variants={LIST_STAGGER}
             initial="hidden"
             animate="visible"
-            className="divide-y divide-gray-100"
+            className="divide-y divide-gray-100 dark:divide-slate-800"
           >
             <AnimatePresence initial={false}>
               {transactions.map((t) => (
-                <TransactionItem key={t.id} transaction={t} onDelete={requestDelete} />
+                <TransactionItem key={t.id} transaction={t} onEdit={onEdit} onDelete={requestDelete} />
               ))}
             </AnimatePresence>
           </motion.ul>

@@ -5,7 +5,7 @@ import { PrivacyMask } from '../ui/AnimatedAmount'
 import Skeleton from '../ui/Skeleton'
 import EmptyState from '../ui/EmptyState'
 import { getCategoryIcon } from '../../lib/categories'
-import { formatMonthYear, formatRupiah } from '../../lib/format'
+import { formatMonthYear, formatRupiah } from '../../utils/format'
 import { LIST_ITEM, LIST_STAGGER } from '../../lib/motion'
 
 const pct = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 })
@@ -14,7 +14,7 @@ export default function CategoryBreakdown({ breakdown, loading, hidden }) {
   return (
     <section className="mt-6">
       <SectionHeader title={`Pengeluaran ${formatMonthYear()}`} />
-      <div className="mx-4 rounded-2xl border border-gray-100 bg-white p-4">
+      <div className="mx-4 rounded-2xl border border-gray-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-900">
         {loading ? (
           <ul className="space-y-4">
             {[0, 1, 2].map((i) => (
@@ -47,20 +47,22 @@ export default function CategoryBreakdown({ breakdown, loading, hidden }) {
               const Icon = getCategoryIcon(category)
               return (
                 <motion.li key={category} variants={LIST_ITEM} className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-emerald-950/70 dark:text-emerald-400">
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline justify-between gap-2">
-                      <p className="truncate text-sm text-gray-800">
+                      <p className="truncate text-sm text-gray-800 dark:text-slate-200">
                         {category}{' '}
-                        <span className="text-xs text-gray-400">{pct.format(percent)}%</span>
+                        <span className="text-xs text-gray-400 dark:text-slate-500">
+                          {pct.format(percent)}%
+                        </span>
                       </p>
-                      <p className="shrink-0 text-sm font-bold text-gray-900">
+                      <p className="shrink-0 text-sm font-bold text-gray-900 dark:text-slate-100">
                         <PrivacyMask hidden={hidden}>{formatRupiah(amount)}</PrivacyMask>
                       </p>
                     </div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
+                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-slate-800">
                       <motion.div
                         className="h-full rounded-full bg-[#d9645a]"
                         initial={{ width: '0%' }}

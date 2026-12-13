@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ReceiptText, SearchX } from 'lucide-react'
+import { Download, ReceiptText, SearchX } from 'lucide-react'
 import HistoryFilters, { MonthSwitcher } from '../components/history/HistoryFilters'
 import TransactionItem from '../components/transactions/TransactionItem'
 import { TransactionListSkeleton } from '../components/transactions/RecentTransactions'
@@ -8,7 +8,10 @@ import EmptyState from '../components/ui/EmptyState'
 import { AnimatedAmount } from '../components/ui/AnimatedAmount'
 import { useMonthTransactions } from '../hooks/useMonthTransactions'
 import { useTransactionDelete } from '../hooks/useTransactionDelete'
-import { formatCompact, formatLongDate, formatRupiah } from '../lib/format'
+import { useToast } from '../context/ToastContext'
+import { formatCompact, formatLongDate, formatRupiah, monthKey } from '../utils/format'
+import { isTransferTransaction } from '../utils/finance'
+import { exportTransactionsToCsv } from '../utils/csv'
 import { LIST_STAGGER, SPRING_SNAPPY } from '../lib/motion'
 
 const DEFAULT_FILTERS = { type: 'all', walletId: 'all', search: '' }
@@ -25,12 +28,15 @@ function groupByDate(rows) {
     }
     const g = index.get(key)
     g.items.push(t)
-    g.net += t.type === 'income' ? t.amount : -t.amount
+    if (!isTransferTransaction(t)) {
+      g.net += t.type === 'income' ? t.amount : -t.amount
+    }
   }
   return groups
 }
 
-export default function HistoryPage({ wallets, version, onChanged }) {
+export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
+  const toast = useToast()
   const [month, setMonth] = useState(() => {
     const now = new Date()
     return new Date(now.getFullYear(), now.getMonth(), 1)
@@ -57,6 +63,7 @@ export default function HistoryPage({ wallets, version, onChanged }) {
     () =>
       filtered.reduce(
         (acc, t) => {
+          if (isTransferTransaction(t)) return acc
           acc[t.type] += t.amount
           return acc
         },
@@ -68,11 +75,36 @@ export default function HistoryPage({ wallets, version, onChanged }) {
   const hasActiveFilters =
     filters.type !== 'all' || filters.walletId !== 'all' || filters.search.trim() !== ''
 
+  function handleExportCsv() {
+    if (filtered.length === 0) {
+      toast.info('Tidak ada transaksi untuk diekspor.')
+      return
+    }
+    const filename = `dompetku-riwayat-${monthKey(month)}.csv`
+    exportTransactionsToCsv(filtered, filename)
+    toast.success(`${filtered.length} transaksi diekspor ke CSV.`)
+  }
+
   return (
     <>
-      <header className="rounded-b-[2rem] bg-brand-600 px-5 pt-6 pb-20 text-white">
-        <h1 className="text-lg font-bold">Riwayat</h1>
-        <p className="text-xs text-white/80">Semua transaksi kamu</p>
+      <header className="rounded-b-[2rem] bg-brand-600 px-5 pt-6 pb-20 text-white dark:bg-emerald-900">
+        <div className="flex items-center justify-between gap-2">
+          <div>
+            <h1 className="text-lg font-bold">Riwayat</h1>
+            <p className="text-xs text-white/80">Ketuk transaksi untuk edit atau hapus</p>
+          </div>
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.94 }}
+            transition={SPRING_SNAPPY}
+            onClick={handleExportCsv}
+            disabled={loading || filtered.length === 0}
+            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40"
+          >
+            <Download className="h-3.5 w-3.5" />
+            Export CSV
+          </motion.button>
+        </div>
         <div className="mt-4">
           <MonthSwitcher month={month} onChange={setMonth} />
         </div>
@@ -81,19 +113,19 @@ export default function HistoryPage({ wallets, version, onChanged }) {
       <motion.section
         whileHover={{ y: -2 }}
         transition={SPRING_SNAPPY}
-        className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-4 shadow-lg shadow-gray-200/70"
+        className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-4 shadow-lg shadow-gray-200/70 dark:border dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
       >
         <HistoryFilters filters={filters} onChange={setFilters} wallets={wallets} />
         <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="rounded-xl bg-gray-50 px-3 py-2">
-            <p className="text-[11px] text-gray-500">Masuk</p>
-            <p className="text-sm font-bold text-brand-700">
+          <div className="rounded-xl bg-gray-50 px-3 py-2 dark:bg-slate-800/80">
+            <p className="text-[11px] text-gray-500 dark:text-slate-400">Masuk</p>
+            <p className="text-sm font-bold text-brand-700 dark:text-emerald-400">
               <AnimatedAmount value={totals.income} formatter={formatCompact} animateOnMount={false} />
             </p>
           </div>
-          <div className="rounded-xl bg-gray-50 px-3 py-2">
-            <p className="text-[11px] text-gray-500">Keluar</p>
-            <p className="text-sm font-bold text-red-500">
+          <div className="rounded-xl bg-gray-50 px-3 py-2 dark:bg-slate-800/80">
+            <p className="text-[11px] text-gray-500 dark:text-slate-400">Keluar</p>
+            <p className="text-sm font-bold text-red-500 dark:text-red-400">
               <AnimatedAmount value={totals.expense} formatter={formatCompact} animateOnMount={false} />
             </p>
           </div>
@@ -102,11 +134,11 @@ export default function HistoryPage({ wallets, version, onChanged }) {
 
       <div className="mt-5 space-y-4">
         {loading ? (
-          <div className="mx-4 overflow-hidden rounded-2xl border border-gray-100 bg-white">
+          <div className="mx-4 overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
             <TransactionListSkeleton rows={6} />
           </div>
         ) : groups.length === 0 ? (
-          <div className="mx-4 rounded-2xl border border-gray-100 bg-white">
+          <div className="mx-4 rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
             {hasActiveFilters ? (
               <EmptyState
                 icon={SearchX}
@@ -115,7 +147,7 @@ export default function HistoryPage({ wallets, version, onChanged }) {
                 action={
                   <button
                     onClick={() => setFilters(DEFAULT_FILTERS)}
-                    className="text-sm font-semibold text-brand-600 hover:underline"
+                    className="text-sm font-semibold text-brand-600 hover:underline dark:text-emerald-400"
                   >
                     Reset filter
                   </button>
@@ -141,8 +173,14 @@ export default function HistoryPage({ wallets, version, onChanged }) {
                 transition={{ duration: 0.2, ease: 'easeOut' }}
               >
                 <div className="mb-1.5 flex items-center justify-between px-5">
-                  <h2 className="text-xs font-semibold text-gray-500">{formatLongDate(g.date)}</h2>
-                  <span className={`text-xs font-semibold ${g.net >= 0 ? 'text-brand-600' : 'text-red-500'}`}>
+                  <h2 className="text-xs font-semibold text-gray-500 dark:text-slate-400">
+                    {formatLongDate(g.date)}
+                  </h2>
+                  <span
+                    className={`text-xs font-semibold ${
+                      g.net >= 0 ? 'text-brand-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
+                    }`}
+                  >
                     {g.net >= 0 ? '+' : ''}
                     {formatRupiah(g.net)}
                   </span>
@@ -151,11 +189,17 @@ export default function HistoryPage({ wallets, version, onChanged }) {
                   variants={LIST_STAGGER}
                   initial="hidden"
                   animate="visible"
-                  className="mx-4 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white"
+                  className="mx-4 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900"
                 >
                   <AnimatePresence initial={false}>
                     {g.items.map((t) => (
-                      <TransactionItem key={t.id} transaction={t} onDelete={requestDelete} showDate={false} />
+                      <TransactionItem
+                        key={t.id}
+                        transaction={t}
+                        onEdit={onEdit}
+                        onDelete={requestDelete}
+                        showDate={false}
+                      />
                     ))}
                   </AnimatePresence>
                 </motion.ul>

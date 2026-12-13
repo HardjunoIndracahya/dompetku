@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight, Search, X } from 'lucide-react'
-import { addMonths, formatMonthYear } from '../../lib/format'
+import { addMonths, formatMonthYear } from '../../utils/format'
 import { inputClass } from '../ui/Field'
 
 const TYPES = [
@@ -42,7 +42,7 @@ export default function HistoryFilters({ filters, onChange, wallets }) {
   return (
     <div className="space-y-3">
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400" />
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400 dark:text-slate-500" />
         <input
           type="search"
           placeholder="Cari catatan…"
@@ -53,7 +53,7 @@ export default function HistoryFilters({ filters, onChange, wallets }) {
         {filters.search && (
           <button
             onClick={() => set('search', '')}
-            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-gray-400 hover:bg-gray-100"
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-gray-400 hover:bg-gray-100 dark:text-slate-500 dark:hover:bg-slate-700"
             aria-label="Hapus pencarian"
           >
             <X className="h-4 w-4" />
@@ -62,13 +62,15 @@ export default function HistoryFilters({ filters, onChange, wallets }) {
       </div>
 
       <div className="flex gap-2">
-        <div className="grid flex-1 grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1">
+        <div className="grid flex-1 grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800">
           {TYPES.map((t) => (
             <button
               key={t.value}
               onClick={() => set('type', t.value)}
               className={`rounded-lg py-1.5 text-xs font-semibold transition ${
-                filters.type === t.value ? 'bg-white text-brand-700 shadow-sm' : 'text-gray-500'
+                filters.type === t.value
+                  ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-900 dark:text-emerald-300'
+                  : 'text-gray-500 dark:text-slate-400'
               }`}
             >
               {t.label}
@@ -78,7 +80,7 @@ export default function HistoryFilters({ filters, onChange, wallets }) {
         <select
           value={filters.walletId}
           onChange={(e) => set('walletId', e.target.value)}
-          className="w-32 rounded-xl border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 outline-none focus:border-brand-500"
+          className="w-32 rounded-xl border border-gray-200 bg-white px-2.5 text-xs font-medium text-gray-700 outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           aria-label="Filter dompet"
         >
           <option value="all">Semua dompet</option>

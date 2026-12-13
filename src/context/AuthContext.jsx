@@ -28,13 +28,26 @@ export function AuthProvider({ children }) {
 
   const clearPasswordRecovery = useCallback(() => setIsPasswordRecovery(false), [])
 
+  const updateUserMetadata = useCallback(async (data) => {
+    const result = await supabase.auth.updateUser({ data })
+    if (!result.error && result.data?.user) {
+      setSession((prev) => (prev ? { ...prev, user: result.data.user } : prev))
+    }
+    return result
+  }, [])
+
+  const user = session?.user ?? null
+  const monthlyBudget = Math.max(0, Number(user?.user_metadata?.monthly_budget) || 0)
+
   const value = useMemo(
     () => ({
       session,
-      user: session?.user ?? null,
+      user,
+      monthlyBudget,
       loading,
       isPasswordRecovery,
       clearPasswordRecovery,
+      updateUserMetadata,
       signIn: (email, password) => supabase.auth.signInWithPassword({ email, password }),
       signUp: (email, password, fullName) =>
         supabase.auth.signUp({
@@ -49,7 +62,7 @@ export function AuthProvider({ children }) {
       updatePassword: (password) => supabase.auth.updateUser({ password }),
       signOut: () => supabase.auth.signOut(),
     }),
-    [session, loading, isPasswordRecovery, clearPasswordRecovery],
+    [session, user, monthlyBudget, loading, isPasswordRecovery, clearPasswordRecovery, updateUserMetadata],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>

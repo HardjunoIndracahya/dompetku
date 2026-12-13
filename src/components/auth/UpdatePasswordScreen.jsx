@@ -41,8 +41,8 @@ export default function UpdatePasswordScreen() {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-md bg-gray-50">
-      <div className="rounded-b-[2rem] bg-brand-600 px-6 pt-14 pb-24 text-white">
+    <div className="mx-auto min-h-screen max-w-md overflow-x-hidden bg-gray-50 dark:bg-slate-950">
+      <div className="rounded-b-[2rem] bg-brand-600 px-6 pt-14 pb-24 text-white dark:bg-emerald-900">
         <div className="flex items-center gap-2">
           <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
             <Wallet className="h-5 w-5" />
@@ -57,7 +57,7 @@ export default function UpdatePasswordScreen() {
 
       <form
         onSubmit={handleSubmit}
-        className="relative -mt-14 mx-4 space-y-4 rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/60"
+        className="relative -mt-14 mx-4 space-y-4 rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/60 dark:border dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
       >
         <Field label="Kata sandi baru">
           <div className="relative">

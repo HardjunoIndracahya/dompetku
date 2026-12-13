@@ -7,6 +7,7 @@ import {
   Mail,
   Briefcase,
   CircleEllipsis,
+  ArrowLeftRight,
 } from 'lucide-react'
 
 export const CATEGORIES = [
@@ -20,6 +21,9 @@ export const CATEGORIES = [
   { value: 'Lainnya', icon: CircleEllipsis },
 ]
 
+export const CATEGORY_NAMES = CATEGORIES.map((c) => c.value)
+
 export function getCategoryIcon(category) {
+  if (category === 'Transfer') return ArrowLeftRight
   return CATEGORIES.find((c) => c.value === category)?.icon ?? CircleEllipsis
 }

@@ -83,13 +83,13 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
       >
         {mode === 'manage' && (
           <div className="mb-5">
-            <p className="mb-2 text-xs font-medium text-gray-600">Dompet kamu</p>
+            <p className="mb-2 text-xs font-medium text-gray-600 dark:text-slate-300">Dompet kamu</p>
             {wallets.length === 0 ? (
-              <div className="rounded-2xl border border-gray-100">
+              <div className="rounded-2xl border border-gray-100 dark:border-slate-800">
                 <EmptyState icon={Wallet} title="Belum ada dompet" />
               </div>
             ) : (
-              <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-100">
+              <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-100 dark:divide-slate-800 dark:border-slate-800">
                 {wallets.map((w) => {
                   const { icon: Icon, cls } = getWalletIcon(w.icon)
                   return (
@@ -98,12 +98,16 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
                         <Icon className="h-4 w-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-gray-800">{w.name}</p>
-                        <p className="text-xs text-gray-500">{formatRupiah(w.balance)}</p>
+                        <p className="truncate text-sm font-medium text-gray-800 dark:text-slate-100">
+                          {w.name}
+                        </p>
+                        <p className="text-xs text-gray-500 dark:text-slate-400">
+                          {formatRupiah(w.balance)}
+                        </p>
                       </div>
                       <button
                         onClick={() => setToDelete(w)}
-                        className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-500"
+                        className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-500 dark:text-slate-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
                         aria-label={`Hapus ${w.name}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -117,7 +121,9 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
         )}
 
         <form onSubmit={handleCreate} className="space-y-4">
-          {mode === 'manage' && <p className="text-xs font-medium text-gray-600">Tambah dompet baru</p>}
+          {mode === 'manage' && (
+            <p className="text-xs font-medium text-gray-600 dark:text-slate-300">Tambah dompet baru</p>
+          )}
           <Field label="Nama dompet">
             <TextInput
               placeholder="mis. Tunai, BCA, GoPay"
@@ -130,7 +136,7 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
             <AmountInput value={form.balance} onChange={(v) => setForm((f) => ({ ...f, balance: v }))} />
           </Field>
           <div>
-            <span className="mb-1.5 block text-xs font-medium text-gray-600">Jenis</span>
+            <span className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-slate-300">Jenis</span>
             <div className="grid grid-cols-4 gap-2">
               {WALLET_ICONS.map(({ value, label, icon: Icon, cls }) => (
                 <button
@@ -139,8 +145,8 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
                   onClick={() => setForm((f) => ({ ...f, icon: value }))}
                   className={`flex flex-col items-center gap-1 rounded-xl border py-2 text-[11px] font-medium transition ${
                     form.icon === value
-                      ? 'border-brand-500 bg-brand-50 text-brand-700'
-                      : 'border-gray-200 text-gray-500'
+                      ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
+                      : 'border-gray-200 text-gray-500 dark:border-slate-700 dark:text-slate-400'
                   }`}
                 >
                   <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${cls}`}>

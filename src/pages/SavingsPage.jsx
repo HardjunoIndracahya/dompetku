@@ -44,7 +44,7 @@ export default function SavingsPage({
 
   return (
     <>
-      <header className="rounded-b-[2rem] bg-brand-600 px-5 pt-6 pb-20 text-white">
+      <header className="rounded-b-[2rem] bg-brand-600 px-5 pt-6 pb-20 text-white dark:bg-emerald-900">
         <div className="flex items-center justify-between">
           <div>
             <h1 className="text-lg font-bold">Tabungan</h1>
@@ -66,13 +66,13 @@ export default function SavingsPage({
       <motion.section
         whileHover={{ y: -2 }}
         transition={SPRING_SNAPPY}
-        className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/70"
+        className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/70 dark:border dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
       >
-        <p className="text-xs font-medium text-gray-500">Total ditabung</p>
+        <p className="text-xs font-medium text-gray-500 dark:text-slate-400">Total ditabung</p>
         {loading ? (
           <Skeleton className="mt-2 h-8 w-44" />
         ) : (
-          <p className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900">
+          <p className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-slate-100">
             <PrivacyMask hidden={hidden}>
               <AnimatedAmount value={totalSaved} />
             </PrivacyMask>
@@ -80,16 +80,18 @@ export default function SavingsPage({
         )}
         {!loading && goals.length > 0 && (
           <div className="mt-3">
-            <div className="flex justify-between text-xs text-gray-500">
+            <div className="flex justify-between text-xs text-gray-500 dark:text-slate-400">
               <span>
                 {goals.length} target · Total sasaran{' '}
-                <strong className="text-gray-700">
+                <strong className="text-gray-700 dark:text-slate-200">
                   <PrivacyMask hidden={hidden}>{formatRupiah(totalTarget)}</PrivacyMask>
                 </strong>
               </span>
-              <span className="font-semibold text-emerald-600">{Math.round(overallPercent)}%</span>
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                {Math.round(overallPercent)}%
+              </span>
             </div>
-            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100">
+            <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-slate-800">
               <motion.div
                 className="h-full rounded-full bg-emerald-500"
                 initial={{ width: '0%' }}
@@ -105,7 +107,10 @@ export default function SavingsPage({
         {loading ? (
           <div className="space-y-3">
             {[0, 1].map((i) => (
-              <div key={i} className="rounded-2xl border border-gray-100 bg-white p-4">
+              <div
+                key={i}
+                className="rounded-2xl border border-gray-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+              >
                 <div className="flex items-center gap-3">
                   <Skeleton className="h-10 w-10 rounded-xl" />
                   <div className="flex-1 space-y-1.5">
@@ -119,7 +124,7 @@ export default function SavingsPage({
             ))}
           </div>
         ) : goals.length === 0 ? (
-          <div className="rounded-2xl border border-gray-100 bg-white">
+          <div className="rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
             <EmptyState
               icon={PiggyBank}
               title="Belum ada target tabungan"

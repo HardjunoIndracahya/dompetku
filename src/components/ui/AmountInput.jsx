@@ -1,15 +1,15 @@
-import { formatInputNumber, parseInputNumber } from '../../lib/format'
+import { formatInputNumber, parseInputNumber } from '../../utils/format'
 import { inputClass } from './Field'
 
 /**
  * Rupiah amount input. `value` is a digits-only string ("150000"),
- * displayed as "150.000" with an "Rp" prefix.
+ * displayed live as "150.000" with an "Rp" prefix.
  */
 export default function AmountInput({ value, onChange, large = false, autoFocus, id }) {
   return (
     <div className="relative">
       <span
-        className={`pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-semibold text-gray-500 ${large ? 'text-lg' : 'text-sm'}`}
+        className={`pointer-events-none absolute top-1/2 left-3.5 -translate-y-1/2 font-semibold text-gray-500 dark:text-slate-400 ${large ? 'text-lg' : 'text-sm'}`}
       >
         Rp
       </span>

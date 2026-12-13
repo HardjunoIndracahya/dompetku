@@ -21,6 +21,7 @@ export default function AIPage({
   categoryBreakdown,
   savingsGoals,
   totalSaved,
+  monthlyBudget = 0,
   messages,
   onMessagesChange,
 }) {
@@ -39,8 +40,9 @@ export default function AIPage({
         categoryBreakdown,
         savingsGoals,
         totalSaved,
+        monthlyBudget,
       }),
-    [wallets, totalBalance, monthly, categoryBreakdown, savingsGoals, totalSaved],
+    [wallets, totalBalance, monthly, categoryBreakdown, savingsGoals, totalSaved, monthlyBudget],
   )
 
   useEffect(() => {
@@ -84,7 +86,7 @@ export default function AIPage({
 
   return (
     <div className="flex min-h-[calc(100vh-6rem)] flex-col pb-20">
-      <header className="rounded-b-[2rem] bg-brand-600 px-5 pt-6 pb-16 text-white">
+      <header className="rounded-b-[2rem] bg-brand-600 px-5 pt-6 pb-16 text-white dark:bg-emerald-900">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
@@ -117,22 +119,24 @@ export default function AIPage({
           <motion.div
             whileHover={{ y: -2 }}
             transition={SPRING_SNAPPY}
-            className="rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/70"
+            className="rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/70 dark:border dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
           >
-            <div className="flex items-center gap-2 text-brand-700">
+            <div className="flex items-center gap-2 text-brand-700 dark:text-emerald-400">
               <Sparkles className="h-4 w-4" />
               <span className="text-xs font-bold tracking-wide uppercase">Siap membantu</span>
             </div>
-            <h2 className="mt-2 text-base font-bold text-gray-900">
+            <h2 className="mt-2 text-base font-bold text-gray-900 dark:text-slate-100">
               Halo! Mau cek kondisi keuanganmu hari ini?
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-gray-500">
+            <p className="mt-1 text-xs leading-relaxed text-gray-500 dark:text-slate-400">
               Aku bisa membaca ringkasan dompet, pengeluaran bulan ini, dan target tabunganmu untuk
               memberi saran yang sesuai.
             </p>
 
             <div className="mt-4">
-              <p className="mb-2 text-[11px] font-semibold text-gray-400">Coba tanyakan:</p>
+              <p className="mb-2 text-[11px] font-semibold text-gray-400 dark:text-slate-500">
+                Coba tanyakan:
+              </p>
               <div className="flex flex-wrap gap-2">
                 {QUICK_PROMPTS.map((q) => (
                   <motion.button
@@ -143,7 +147,7 @@ export default function AIPage({
                     transition={SPRING_SNAPPY}
                     disabled={sending}
                     onClick={() => handleSend(q)}
-                    className="rounded-xl border border-brand-100 bg-brand-50/70 px-3 py-2 text-left text-xs font-medium text-brand-800 transition-colors hover:border-brand-500 hover:bg-brand-50 disabled:opacity-50"
+                    className="rounded-xl border border-brand-100 bg-brand-50/70 px-3 py-2 text-left text-xs font-medium text-brand-800 transition-colors hover:border-brand-500 hover:bg-brand-50 disabled:opacity-50 dark:border-emerald-900/70 dark:bg-emerald-950/60 dark:text-emerald-300 dark:hover:border-emerald-600"
                   >
                     {q}
                   </motion.button>
@@ -167,8 +171,8 @@ export default function AIPage({
                     <div
                       className={`max-w-[85%] rounded-2xl px-4 py-3 ${
                         isUser
-                          ? 'rounded-br-md bg-brand-600 text-sm text-white shadow-sm'
-                          : 'rounded-bl-md border border-gray-100 bg-white shadow-sm'
+                          ? 'rounded-br-md bg-brand-600 text-sm text-white shadow-sm dark:bg-emerald-700'
+                          : 'rounded-bl-md border border-gray-100 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900'
                       }`}
                     >
                       {isUser ? (
@@ -189,7 +193,7 @@ export default function AIPage({
                 transition={{ duration: 0.18 }}
                 className="flex justify-start"
               >
-                <div className="w-56 space-y-2 rounded-2xl rounded-bl-md border border-gray-100 bg-white px-4 py-3.5 shadow-sm">
+                <div className="w-56 space-y-2 rounded-2xl rounded-bl-md border border-gray-100 bg-white px-4 py-3.5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
                   <Skeleton className="h-3 w-40" />
                   <Skeleton className="h-3 w-48" />
                   <Skeleton className="h-3 w-28" />
@@ -222,7 +226,7 @@ export default function AIPage({
             e.preventDefault()
             handleSend()
           }}
-          className="flex items-center gap-2 rounded-2xl border border-gray-200 bg-white/90 p-1.5 pl-4 shadow-lg shadow-gray-200/70 backdrop-blur-md"
+          className="flex items-center gap-2 rounded-2xl border border-gray-200 bg-white/90 p-1.5 pl-4 shadow-lg shadow-gray-200/70 backdrop-blur-md dark:border-slate-700 dark:bg-slate-900/90 dark:shadow-black/40"
         >
           <input
             type="text"
@@ -230,14 +234,14 @@ export default function AIPage({
             value={input}
             disabled={sending}
             onChange={(e) => setInput(e.target.value)}
-            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-gray-900 outline-none placeholder:text-gray-400 disabled:opacity-60"
+            className="min-w-0 flex-1 bg-transparent py-2 text-sm text-gray-900 outline-none placeholder:text-gray-400 disabled:opacity-60 dark:text-slate-100 dark:placeholder:text-slate-500"
           />
           <motion.button
             type="submit"
             whileTap={{ scale: 0.9 }}
             transition={SPRING_SNAPPY}
             disabled={sending || !input.trim()}
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-brand-600 text-white transition-colors hover:bg-brand-700 disabled:cursor-not-allowed disabled:bg-gray-200 disabled:text-gray-400 dark:bg-emerald-600 dark:hover:bg-emerald-500 dark:disabled:bg-slate-800 dark:disabled:text-slate-600"
             aria-label="Kirim pesan"
           >
             <Send className="h-4 w-4" />

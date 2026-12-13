@@ -72,11 +72,11 @@ export default function AddSavingsModal({ goal, wallets, onClose, onSaved, onCre
       ) : (
         displayGoal && (
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="rounded-2xl bg-brand-50 px-4 py-3">
-              <p className="text-xs text-brand-700">Target: {displayGoal.name}</p>
-              <p className="mt-0.5 text-sm font-bold text-brand-800">
+            <div className="rounded-2xl bg-brand-50 px-4 py-3 dark:bg-emerald-950/60">
+              <p className="text-xs text-brand-700 dark:text-emerald-300">Target: {displayGoal.name}</p>
+              <p className="mt-0.5 text-sm font-bold text-brand-800 dark:text-emerald-200">
                 {formatRupiah(displayGoal.current_amount)}{' '}
-                <span className="font-normal text-brand-700">
+                <span className="font-normal text-brand-700 dark:text-emerald-300/80">
                   / {formatRupiah(displayGoal.target_amount)}
                 </span>
               </p>
@@ -84,7 +84,7 @@ export default function AddSavingsModal({ goal, wallets, onClose, onSaved, onCre
                 <button
                   type="button"
                   onClick={() => setAmount(String(Math.round(remaining)))}
-                  className="mt-1.5 text-[11px] font-semibold text-brand-700 underline decoration-brand-500/50 underline-offset-2 hover:text-brand-800"
+                  className="mt-1.5 text-[11px] font-semibold text-brand-700 underline decoration-brand-500/50 underline-offset-2 hover:text-brand-800 dark:text-emerald-300 dark:hover:text-emerald-200"
                 >
                   Isi sisa target ({formatRupiah(remaining)})
                 </button>
@@ -113,7 +113,7 @@ export default function AddSavingsModal({ goal, wallets, onClose, onSaved, onCre
             </Field>
 
             {exceedsBalance && (
-              <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700">
+              <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
                 Nominal melebihi saldo {selectedWallet.name}. Saldo dompet akan menjadi minus.
               </p>
             )}

@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
-import { getMonthRange } from '../lib/format'
+import { getMonthRange } from '../utils/format'
+import { TRANSFER_CATEGORY, isTransferTransaction } from '../utils/finance'
 import { adjustWalletBalance } from './wallets'
 
 const signedAmount = (type, amount) => (type === 'income' ? Number(amount) : -Number(amount))
@@ -45,12 +46,13 @@ export async function fetchMonthlyTotals(date = new Date()) {
   const { start, end } = getMonthRange(date)
   const { data, error } = await supabase
     .from('transactions')
-    .select('type, amount')
+    .select('type, amount, category')
     .gte('transaction_date', start)
     .lte('transaction_date', end)
   if (error) throw error
   return (data ?? []).reduce(
     (acc, t) => {
+      if (isTransferTransaction(t)) return acc
       if (t.type === 'income') acc.income += Number(t.amount) || 0
       else if (t.type === 'expense') acc.expense += Number(t.amount) || 0
       return acc
@@ -86,6 +88,136 @@ export async function createTransaction({ userId, walletId, type, amount, catego
     throw balanceError
   }
   return tx
+}
+
+/**
+ * Updates an existing transaction and reconciles wallet balance(s) accurately across:
+ * - amount changes
+ * - income <-> expense type switches
+ * - moving to a different wallet
+ */
+export async function updateTransaction(
+  transactionId,
+  { walletId, type, amount, category, note, date },
+) {
+  const { data: oldTx, error: readError } = await supabase
+    .from('transactions')
+    .select('id, wallet_id, type, amount, category, note, transaction_date')
+    .eq('id', transactionId)
+    .single()
+  if (readError) throw readError
+
+  const oldDelta = signedAmount(oldTx.type, oldTx.amount)
+  const newDelta = signedAmount(type, amount)
+  const sameWallet = oldTx.wallet_id === walletId
+
+  // Reconcile balances first, rolling back cleanly if any step fails.
+  if (sameWallet) {
+    const netDiff = newDelta - oldDelta
+    if (netDiff !== 0 && walletId) {
+      await adjustWalletBalance(walletId, netDiff)
+    }
+  } else {
+    if (oldTx.wallet_id) {
+      await adjustWalletBalance(oldTx.wallet_id, -oldDelta)
+    }
+    try {
+      if (walletId) {
+        await adjustWalletBalance(walletId, newDelta)
+      }
+    } catch (newWalletErr) {
+      if (oldTx.wallet_id) {
+        await adjustWalletBalance(oldTx.wallet_id, oldDelta).catch(() => {})
+      }
+      throw newWalletErr
+    }
+  }
+
+  const { error: updateError } = await supabase
+    .from('transactions')
+    .update({
+      wallet_id: walletId,
+      type,
+      amount,
+      category,
+      note: note || null,
+      transaction_date: date,
+    })
+    .eq('id', transactionId)
+
+  if (updateError) {
+    // Roll back balance changes if the transaction update failed
+    if (sameWallet) {
+      const netDiff = newDelta - oldDelta
+      if (netDiff !== 0 && walletId) {
+        await adjustWalletBalance(walletId, -netDiff).catch(() => {})
+      }
+    } else {
+      if (walletId) await adjustWalletBalance(walletId, -newDelta).catch(() => {})
+      if (oldTx.wallet_id) await adjustWalletBalance(oldTx.wallet_id, oldDelta).catch(() => {})
+    }
+    throw updateError
+  }
+}
+
+/**
+ * Wallet-to-wallet transfer ("Pindah Saldo"):
+ * Deducts `amount` from source wallet, adds `amount` to destination wallet,
+ * and inserts 2 Transfer records into `transactions`.
+ */
+export async function transferBetweenWallets({
+  userId,
+  fromWalletId,
+  toWalletId,
+  fromWalletName,
+  toWalletName,
+  amount,
+  note,
+  date,
+}) {
+  const value = Number(amount)
+  if (!value || value <= 0) throw new Error('Nominal transfer harus lebih dari 0.')
+  if (!fromWalletId || !toWalletId) throw new Error('Pilih dompet asal dan tujuan.')
+  if (fromWalletId === toWalletId) throw new Error('Dompet asal dan tujuan tidak boleh sama.')
+
+  await adjustWalletBalance(fromWalletId, -value)
+  try {
+    await adjustWalletBalance(toWalletId, value)
+  } catch (destErr) {
+    await adjustWalletBalance(fromWalletId, value).catch(() => {})
+    throw destErr
+  }
+
+  const trimmedNote = (note ?? '').trim()
+  const outNote = trimmedNote ? `${trimmedNote} (ke ${toWalletName})` : `Transfer ke ${toWalletName}`
+  const inNote = trimmedNote ? `${trimmedNote} (dari ${fromWalletName})` : `Transfer dari ${fromWalletName}`
+
+  const { error: insertError } = await supabase.from('transactions').insert([
+    {
+      user_id: userId,
+      wallet_id: fromWalletId,
+      type: 'expense',
+      amount: value,
+      category: TRANSFER_CATEGORY,
+      note: outNote,
+      transaction_date: date,
+    },
+    {
+      user_id: userId,
+      wallet_id: toWalletId,
+      type: 'income',
+      amount: value,
+      category: TRANSFER_CATEGORY,
+      note: inNote,
+      transaction_date: date,
+    },
+  ])
+
+  if (insertError) {
+    await adjustWalletBalance(toWalletId, -value).catch(() => {})
+    await adjustWalletBalance(fromWalletId, value).catch(() => {})
+    throw insertError
+  }
 }
 
 /**
