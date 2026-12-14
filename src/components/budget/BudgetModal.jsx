@@ -24,6 +24,7 @@ export default function BudgetModal({ open, onClose }) {
   }, [open, monthlyBudget])
 
   async function saveBudget(nextValue) {
+    if (saving) return
     setSaving(true)
     try {
       const { error } = await updateUserMetadata({ monthly_budget: nextValue })

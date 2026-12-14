@@ -66,13 +66,18 @@ export async function fetchMonthlyTotals(date = new Date()) {
  * If the balance update fails, the inserted transaction is rolled back.
  */
 export async function createTransaction({ userId, walletId, type, amount, category, note, date }) {
+  const numericAmount = Number(amount)
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    throw new Error('Nominal transaksi harus lebih dari 0.')
+  }
+
   const { data: tx, error } = await supabase
     .from('transactions')
     .insert({
       user_id: userId,
       wallet_id: walletId,
       type,
-      amount,
+      amount: numericAmount,
       category,
       note: note || null,
       transaction_date: date,
@@ -82,7 +87,7 @@ export async function createTransaction({ userId, walletId, type, amount, catego
   if (error) throw error
 
   try {
-    await adjustWalletBalance(walletId, signedAmount(type, amount))
+    await adjustWalletBalance(walletId, signedAmount(type, numericAmount))
   } catch (balanceError) {
     await supabase.from('transactions').delete().eq('id', tx.id)
     throw balanceError
@@ -100,6 +105,11 @@ export async function updateTransaction(
   transactionId,
   { walletId, type, amount, category, note, date },
 ) {
+  const numericAmount = Number(amount)
+  if (!Number.isFinite(numericAmount) || numericAmount <= 0) {
+    throw new Error('Nominal transaksi harus lebih dari 0.')
+  }
+
   const { data: oldTx, error: readError } = await supabase
     .from('transactions')
     .select('id, wallet_id, type, amount, category, note, transaction_date')
@@ -107,8 +117,8 @@ export async function updateTransaction(
     .single()
   if (readError) throw readError
 
-  const oldDelta = signedAmount(oldTx.type, oldTx.amount)
-  const newDelta = signedAmount(type, amount)
+  const oldDelta = signedAmount(oldTx.type, Number(oldTx.amount) || 0)
+  const newDelta = signedAmount(type, numericAmount)
   const sameWallet = oldTx.wallet_id === walletId
 
   // Reconcile balances first, rolling back cleanly if any step fails.
@@ -138,7 +148,7 @@ export async function updateTransaction(
     .update({
       wallet_id: walletId,
       type,
-      amount,
+      amount: numericAmount,
       category,
       note: note || null,
       transaction_date: date,

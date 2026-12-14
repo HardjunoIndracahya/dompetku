@@ -33,6 +33,7 @@ export default function AddSavingsModal({ goal, wallets, onClose, onSaved, onCre
 
   async function handleSubmit(e) {
     e?.preventDefault()
+    if (saving || !goal) return
     if (!numericAmount || numericAmount <= 0) return toast.error('Nominal harus lebih dari 0.')
     if (!walletId) return toast.error('Pilih dompet sumber terlebih dahulu.')
 

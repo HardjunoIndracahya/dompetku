@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion'
-import { ChevronRight, Lock, LogOut, Moon, SlidersHorizontal, Sun } from 'lucide-react'
+import { ChevronRight, Lock, LogOut, Moon, Repeat, SlidersHorizontal, Sun, Tag } from 'lucide-react'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import { useAuth, getDisplayName } from '../../context/AuthContext'
@@ -35,8 +35,10 @@ export default function SettingsDrawer({
   pinEnabled,
   onOpenPinSetup,
   onOpenBudget,
+  onOpenCategories,
+  onOpenBills,
 }) {
-  const { user, monthlyBudget, signOut } = useAuth()
+  const { user, monthlyBudget, customCategories, recurringBills, signOut } = useAuth()
   const { dark, toggleDark } = useTheme()
   const toast = useToast()
   const name = getDisplayName(user)
@@ -118,6 +120,35 @@ export default function SettingsDrawer({
             </div>
           </motion.button>
 
+          {/* Kelola Kategori */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            transition={SPRING_SNAPPY}
+            onClick={() => {
+              onClose()
+              onOpenCategories()
+            }}
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/60"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-950/70 dark:text-violet-400">
+                <Tag className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                  Kelola Kategori
+                </p>
+                <p className="text-xs text-gray-500 dark:text-slate-400">
+                  {customCategories.length > 0
+                    ? `${customCategories.length} kategori custom aktif`
+                    : 'Tambah kategori dengan ikon & warna'}
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-gray-400 dark:text-slate-500" />
+          </motion.button>
+
           {/* Monthly Budget Shortcut */}
           <motion.button
             type="button"
@@ -139,6 +170,35 @@ export default function SettingsDrawer({
                 </p>
                 <p className="text-xs text-gray-500 dark:text-slate-400">
                   {monthlyBudget > 0 ? `${formatRupiah(monthlyBudget)} / bulan` : 'Belum diatur'}
+                </p>
+              </div>
+            </div>
+            <ChevronRight className="h-4 w-4 text-gray-400 dark:text-slate-500" />
+          </motion.button>
+
+          {/* Tagihan Rutin Shortcut */}
+          <motion.button
+            type="button"
+            whileTap={{ scale: 0.98 }}
+            transition={SPRING_SNAPPY}
+            onClick={() => {
+              onClose()
+              onOpenBills()
+            }}
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/60"
+          >
+            <div className="flex items-center gap-3">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+                <Repeat className="h-4 w-4" />
+              </div>
+              <div>
+                <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                  Tagihan Rutin
+                </p>
+                <p className="text-xs text-gray-500 dark:text-slate-400">
+                  {recurringBills.length > 0
+                    ? `${recurringBills.length} tagihan terdaftar`
+                    : 'Kelola tagihan & langganan bulanan'}
                 </p>
               </div>
             </div>

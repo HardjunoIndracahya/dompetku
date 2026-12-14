@@ -21,6 +21,7 @@ export default function CreateGoalModal({ open, onClose, onSaved }) {
 
   async function handleSubmit(e) {
     e?.preventDefault()
+    if (saving) return
     const name = form.name.trim()
     const target = Number(form.targetAmount)
     if (!name) return toast.error('Nama target wajib diisi.')

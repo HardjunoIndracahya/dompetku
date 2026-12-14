@@ -1,12 +1,14 @@
 import { motion } from 'framer-motion'
 import { Trash2 } from 'lucide-react'
-import { getCategoryIcon } from '../../lib/categories'
+import { getCategoryMeta } from '../../lib/categories'
 import { formatRupiah, formatShortDate } from '../../utils/format'
 import { isTransferTransaction } from '../../utils/finance'
 import { LIST_ITEM, SPRING_SNAPPY } from '../../lib/motion'
+import { useAuth } from '../../context/AuthContext'
 
 export default function TransactionItem({ transaction, onEdit, onDelete, showDate = true }) {
-  const Icon = getCategoryIcon(transaction.category)
+  const { customCategories } = useAuth()
+  const { icon: Icon, badge } = getCategoryMeta(transaction.category, customCategories)
   const isIncome = transaction.type === 'income'
   const isTransfer = isTransferTransaction(transaction)
   const walletName = transaction.wallets?.name ?? 'Dompet terhapus'
@@ -39,13 +41,7 @@ export default function TransactionItem({ transaction, onEdit, onDelete, showDat
           onEdit ? 'cursor-pointer hover:bg-gray-50 active:bg-gray-100/80 dark:hover:bg-slate-800/60' : ''
         }`}
       >
-        <div
-          className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${
-            isTransfer
-              ? 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400'
-              : 'bg-brand-50 text-brand-700 dark:bg-emerald-950/70 dark:text-emerald-400'
-          }`}
-        >
+        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${badge}`}>
           <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">

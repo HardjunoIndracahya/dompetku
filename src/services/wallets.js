@@ -10,17 +10,26 @@ export async function fetchWallets() {
 }
 
 export async function createWallet({ userId, name, balance, icon = null }) {
+  const numericBalance = Number(balance)
+  if (!Number.isFinite(numericBalance)) throw new Error('Saldo awal tidak valid.')
+
   const { data, error } = await supabase
     .from('wallets')
-    .insert({ user_id: userId, name, balance, icon })
+    .insert({ user_id: userId, name, balance: numericBalance, icon })
     .select('id, name, balance, icon, created_at')
     .single()
   if (error) throw error
-  return data
+  return { ...data, balance: Number(data.balance) || 0 }
 }
 
 export async function setWalletBalance(walletId, balance) {
-  const { error } = await supabase.from('wallets').update({ balance }).eq('id', walletId)
+  const numericBalance = Number(balance)
+  if (!Number.isFinite(numericBalance)) throw new Error('Saldo tidak valid.')
+
+  const { error } = await supabase
+    .from('wallets')
+    .update({ balance: numericBalance })
+    .eq('id', walletId)
   if (error) throw error
 }
 
@@ -35,6 +44,11 @@ export async function deleteWallet(walletId) {
  * so two quick consecutive transactions can't overwrite each other.
  */
 export async function adjustWalletBalance(walletId, delta, maxRetries = 3) {
+  const numericDelta = Number(delta)
+  if (!Number.isFinite(numericDelta)) {
+    throw new Error('Nominal perubahan saldo tidak valid.')
+  }
+
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     const { data: wallet, error: readError } = await supabase
       .from('wallets')
@@ -44,7 +58,7 @@ export async function adjustWalletBalance(walletId, delta, maxRetries = 3) {
     if (readError) throw readError
 
     const current = wallet.balance
-    const next = Number(current) + Number(delta)
+    const next = (Number(current) || 0) + numericDelta
 
     const { data: updated, error: writeError } = await supabase
       .from('wallets')

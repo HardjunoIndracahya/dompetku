@@ -15,6 +15,7 @@ export default function UpdatePasswordScreen() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (submitting) return
     if (newPassword.length < 6) {
       toast.error('Kata sandi minimal 6 karakter.')
       return

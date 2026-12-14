@@ -1,5 +1,6 @@
 import { formatMonthYear } from '../utils/format'
-import { CATEGORY_NAMES } from '../lib/categories'
+import { getBillDueInfo } from '../utils/finance'
+import { getMergedCategoryNames } from '../lib/categories'
 
 export function buildFinancialContext({
   wallets,
@@ -9,7 +10,16 @@ export function buildFinancialContext({
   savingsGoals,
   totalSaved,
   monthlyBudget = 0,
+  debts = [],
+  recurringBills = [],
 }) {
+  const unpaidDebts = debts
+    .filter((d) => !d.isPaid)
+    .map((d) => ({ nama: d.personName, tipe: d.type, jumlah: d.amount }))
+  const unpaidBills = recurringBills
+    .filter((b) => !getBillDueInfo(b).isPaidThisMonth)
+    .map((b) => ({ nama: b.name, jumlah: b.amount, jatuh_tempo_tgl: b.dueDay }))
+
   return {
     bulan: formatMonthYear(),
     total_saldo: totalBalance,
@@ -33,6 +43,8 @@ export function buildFinancialContext({
       terkumpul: g.current_amount,
       target: g.target_amount,
     })),
+    utang_piutang_aktif: unpaidDebts,
+    tagihan_belum_dibayar: unpaidBills,
   }
 }
 
@@ -65,15 +77,27 @@ export async function sendChatMessage({ message, history, context }) {
   return data.reply
 }
 
-export async function parseTransactionWithAI({ text, wallets }) {
+export async function parseTransactionWithAI({ text, wallets, customCategories = [] }) {
   const data = await postChatApi({
     mode: 'parse_transaction',
     message: text,
     wallets: wallets.map((w) => w.name),
-    categories: CATEGORY_NAMES,
+    categories: getMergedCategoryNames(customCategories),
   })
   if (!data?.parsed) {
     throw new Error('Gagal memproses kalimat transaksi.')
   }
   return data.parsed
+}
+
+export async function scanReceiptWithAI({ imageBase64, customCategories = [] }) {
+  const data = await postChatApi({
+    mode: 'scan_receipt',
+    imageBase64,
+    categories: getMergedCategoryNames(customCategories),
+  })
+  if (!data?.scanned) {
+    throw new Error('Gagal memindai struk belanja.')
+  }
+  return data.scanned
 }

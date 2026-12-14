@@ -14,7 +14,7 @@ import { isTransferTransaction } from '../utils/finance'
 import { exportTransactionsToCsv } from '../utils/csv'
 import { LIST_STAGGER, SPRING_SNAPPY } from '../lib/motion'
 
-const DEFAULT_FILTERS = { type: 'all', walletId: 'all', search: '' }
+const DEFAULT_FILTERS = { type: 'all', walletId: 'all', category: 'all', search: '' }
 
 function groupByDate(rows) {
   const groups = []
@@ -54,6 +54,7 @@ export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
       (t) =>
         (filters.type === 'all' || t.type === filters.type) &&
         (filters.walletId === 'all' || t.wallet_id === filters.walletId) &&
+        (filters.category === 'all' || t.category === filters.category) &&
         (!q || (t.note ?? '').toLowerCase().includes(q)),
     )
   }, [rows, filters])
@@ -73,7 +74,10 @@ export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
   )
 
   const hasActiveFilters =
-    filters.type !== 'all' || filters.walletId !== 'all' || filters.search.trim() !== ''
+    filters.type !== 'all' ||
+    filters.walletId !== 'all' ||
+    filters.category !== 'all' ||
+    filters.search.trim() !== ''
 
   function handleExportCsv() {
     if (filtered.length === 0) {

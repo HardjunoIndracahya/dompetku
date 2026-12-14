@@ -22,6 +22,8 @@ export default function AIPage({
   savingsGoals,
   totalSaved,
   monthlyBudget = 0,
+  debts = [],
+  recurringBills = [],
   messages,
   onMessagesChange,
 }) {
@@ -41,8 +43,20 @@ export default function AIPage({
         savingsGoals,
         totalSaved,
         monthlyBudget,
+        debts,
+        recurringBills,
       }),
-    [wallets, totalBalance, monthly, categoryBreakdown, savingsGoals, totalSaved, monthlyBudget],
+    [
+      wallets,
+      totalBalance,
+      monthly,
+      categoryBreakdown,
+      savingsGoals,
+      totalSaved,
+      monthlyBudget,
+      debts,
+      recurringBills,
+    ],
   )
 
   useEffect(() => {

@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Header from '../components/layout/Header'
 import BottomNav from '../components/layout/BottomNav'
 import SummaryCard from '../components/dashboard/SummaryCard'
 import QuickActions from '../components/dashboard/QuickActions'
 import AiQuickAddBar from '../components/dashboard/AiQuickAddBar'
+import MoreShortcutsBar from '../components/dashboard/MoreShortcutsBar'
+import BillReminderBanner from '../components/bills/BillReminderBanner'
 import BudgetCard from '../components/dashboard/BudgetCard'
 import HealthScoreCard from '../components/dashboard/HealthScoreCard'
 import CategoryBreakdown from '../components/dashboard/CategoryBreakdown'
@@ -16,6 +18,11 @@ import TransferModal from '../components/wallets/TransferModal'
 import SavingsBanner from '../components/savings/SavingsBanner'
 import CreateGoalModal from '../components/savings/CreateGoalModal'
 import AddSavingsModal from '../components/savings/AddSavingsModal'
+import CreateDebtModal from '../components/debts/CreateDebtModal'
+import SettleDebtModal from '../components/debts/SettleDebtModal'
+import CreateBillModal from '../components/bills/CreateBillModal'
+import PayBillModal from '../components/bills/PayBillModal'
+import ManageCategoriesModal from '../components/categories/ManageCategoriesModal'
 import BudgetModal from '../components/budget/BudgetModal'
 import SettingsDrawer from '../components/settings/SettingsDrawer'
 import PinSetupModal from '../components/security/PinSetupModal'
@@ -26,12 +33,13 @@ import SavingsPage from './SavingsPage'
 import AIPage from './AIPage'
 import { useAuth } from '../context/AuthContext'
 import { useFinanceData } from '../hooks/useFinanceData'
+import { getBillDueInfo } from '../utils/finance'
 import { TAB_TRANSITION } from '../lib/motion'
 
 const HIDE_KEY = 'dompetku:hideBalance'
 
 export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
-  const { user, monthlyBudget } = useAuth()
+  const { user, monthlyBudget, debts, recurringBills } = useAuth()
   const {
     wallets,
     transactions,
@@ -46,6 +54,7 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
   } = useFinanceData(user?.id)
 
   const [tab, setTab] = useState('home')
+  const [savingsSubTab, setSavingsSubTab] = useState('goals')
   const [dataVersion, setDataVersion] = useState(0)
   const [hidden, setHidden] = useState(() => localStorage.getItem(HIDE_KEY) === '1')
   const [txModal, setTxModal] = useState({
@@ -59,6 +68,11 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
   const [transferOpen, setTransferOpen] = useState(false)
   const [createGoalOpen, setCreateGoalOpen] = useState(false)
   const [addSavingsGoal, setAddSavingsGoal] = useState(null)
+  const [createDebtOpen, setCreateDebtOpen] = useState(false)
+  const [settleDebt, setSettleDebt] = useState(null)
+  const [createBillOpen, setCreateBillOpen] = useState(false)
+  const [payBill, setPayBill] = useState(null)
+  const [categoriesOpen, setCategoriesOpen] = useState(false)
   const [budgetOpen, setBudgetOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const [pinModal, setPinModal] = useState({ open: false, mode: 'enable' })
@@ -67,6 +81,12 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [tab])
+
+  const unpaidDebtsCount = useMemo(() => debts.filter((d) => !d.isPaid).length, [debts])
+  const unpaidBillsCount = useMemo(() => {
+    const now = new Date()
+    return recurringBills.filter((b) => !getBillDueInfo(b, now).isPaidThisMonth).length
+  }, [recurringBills])
 
   /** Called after any mutation: refresh home data and signal the history tab to re-fetch. */
   const handleDataChanged = useCallback(() => {
@@ -94,10 +114,17 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
       transaction,
     })
 
+  const openSavingsHub = (sub = 'goals') => {
+    setSavingsSubTab(sub)
+    setTab('savings')
+  }
+
   const openCreateWallet = () => {
     setTxModal((m) => ({ ...m, open: false }))
     setTransferOpen(false)
     setAddSavingsGoal(null)
+    setSettleDebt(null)
+    setPayBill(null)
     setWalletModal({ open: true, mode: 'create' })
   }
 
@@ -127,7 +154,22 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
                 onIncome={() => openTx('income', 'manual')}
                 onAskAI={() => setTab('ai')}
               />
-              <AiQuickAddBar onOpen={() => openTx('expense', 'ai')} />
+              <AiQuickAddBar
+                onOpenAiText={() => openTx('expense', 'ai')}
+                onOpenScanReceipt={() => openTx('expense', 'scan')}
+              />
+              <MoreShortcutsBar
+                unpaidDebtsCount={unpaidDebtsCount}
+                unpaidBillsCount={unpaidBillsCount}
+                onOpenDebts={() => openSavingsHub('debts')}
+                onOpenBills={() => openSavingsHub('bills')}
+              />
+              <BillReminderBanner
+                bills={recurringBills}
+                hidden={hidden}
+                onPayBill={setPayBill}
+                onOpenBills={() => openSavingsHub('bills')}
+              />
               <WalletSection
                 wallets={wallets}
                 loading={loading}
@@ -141,7 +183,7 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
                 goals={savingsGoals}
                 totalSaved={totalSaved}
                 hidden={hidden}
-                onOpenTab={() => setTab('savings')}
+                onOpenTab={() => openSavingsHub('goals')}
                 onCreate={() => setCreateGoalOpen(true)}
               />
               <BudgetCard
@@ -182,12 +224,18 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
 
           {tab === 'savings' && (
             <SavingsPage
+              subTab={savingsSubTab}
+              onSubTabChange={setSavingsSubTab}
               goals={savingsGoals}
               totalSaved={totalSaved}
               loading={loading}
               hidden={hidden}
               onCreateGoal={() => setCreateGoalOpen(true)}
               onAddFunds={setAddSavingsGoal}
+              onCreateDebt={() => setCreateDebtOpen(true)}
+              onSettleDebt={setSettleDebt}
+              onCreateBill={() => setCreateBillOpen(true)}
+              onPayBill={setPayBill}
               onChanged={handleDataChanged}
             />
           )}
@@ -201,6 +249,8 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
               savingsGoals={savingsGoals}
               totalSaved={totalSaved}
               monthlyBudget={monthlyBudget}
+              debts={debts}
+              recurringBills={recurringBills}
               messages={aiMessages}
               onMessagesChange={setAiMessages}
             />
@@ -252,6 +302,23 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
         onSaved={handleDataChanged}
         onCreateWallet={openCreateWallet}
       />
+      <CreateDebtModal open={createDebtOpen} onClose={() => setCreateDebtOpen(false)} />
+      <SettleDebtModal
+        debt={settleDebt}
+        wallets={wallets}
+        onClose={() => setSettleDebt(null)}
+        onSettled={handleDataChanged}
+        onCreateWallet={openCreateWallet}
+      />
+      <CreateBillModal open={createBillOpen} onClose={() => setCreateBillOpen(false)} />
+      <PayBillModal
+        bill={payBill}
+        wallets={wallets}
+        onClose={() => setPayBill(null)}
+        onPaid={handleDataChanged}
+        onCreateWallet={openCreateWallet}
+      />
+      <ManageCategoriesModal open={categoriesOpen} onClose={() => setCategoriesOpen(false)} />
       <BudgetModal open={budgetOpen} onClose={() => setBudgetOpen(false)} />
       <SettingsDrawer
         open={settingsOpen}
@@ -259,6 +326,8 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
         pinEnabled={pinEnabled}
         onOpenPinSetup={(mode) => setPinModal({ open: true, mode })}
         onOpenBudget={() => setBudgetOpen(true)}
+        onOpenCategories={() => setCategoriesOpen(true)}
+        onOpenBills={() => openSavingsHub('bills')}
       />
       <PinSetupModal
         open={pinModal.open}

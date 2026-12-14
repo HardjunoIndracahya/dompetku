@@ -32,6 +32,7 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
 
   async function handleCreate(e) {
     e?.preventDefault()
+    if (saving) return
     const name = form.name.trim()
     if (!name) return toast.error('Nama dompet wajib diisi.')
     if (wallets.some((w) => w.name.toLowerCase() === name.toLowerCase()))
@@ -56,6 +57,7 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
   }
 
   async function handleDelete() {
+    if (deleting || !toDelete) return
     setDeleting(true)
     try {
       await deleteWallet(toDelete.id)

@@ -1,17 +1,28 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
-import { ArrowLeftRight, CheckCircle2, Sparkles, Trash2, Wallet } from 'lucide-react'
+import {
+  ArrowLeftRight,
+  Camera,
+  CheckCircle2,
+  Handshake,
+  Image as ImageIcon,
+  Sparkles,
+  Tag,
+  Trash2,
+  Wallet,
+} from 'lucide-react'
 import Modal from '../ui/Modal'
 import Button from '../ui/Button'
 import AmountInput from '../ui/AmountInput'
 import EmptyState from '../ui/EmptyState'
 import ConfirmDialog from '../ui/ConfirmDialog'
 import { Field, Select, TextInput } from '../ui/Field'
-import { CATEGORIES } from '../../lib/categories'
+import { mergeCategories } from '../../lib/categories'
 import { formatRupiah, toDateInputValue } from '../../utils/format'
 import { TRANSFER_CATEGORY } from '../../utils/finance'
+import { compressReceiptImage } from '../../utils/image'
 import { createTransaction, deleteTransaction, updateTransaction } from '../../services/transactions'
-import { parseTransactionWithAI } from '../../services/ai'
+import { parseTransactionWithAI, scanReceiptWithAI } from '../../services/ai'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { SPRING_SNAPPY } from '../../lib/motion'
@@ -26,10 +37,11 @@ const AI_EXAMPLES = [
 
 function initialForm(type, wallets, transaction) {
   if (transaction) {
+    const walletExists = wallets.some((w) => w.id === transaction.wallet_id)
     return {
       type: transaction.type || 'expense',
       amount: String(Math.round(Number(transaction.amount) || 0)),
-      walletId: transaction.wallet_id ?? wallets[0]?.id ?? '',
+      walletId: walletExists ? transaction.wallet_id : (wallets[0]?.id ?? ''),
       category: transaction.category || DEFAULT_CATEGORY[transaction.type || 'expense'],
       note: transaction.note ?? '',
       date: String(transaction.transaction_date ?? toDateInputValue()).slice(0, 10),
@@ -55,7 +67,7 @@ export default function TransactionModal({
   onSaved,
   onCreateWallet,
 }) {
-  const { user } = useAuth()
+  const { user, customCategories } = useAuth()
   const toast = useToast()
 
   const lastTxRef = useRef(transaction)
@@ -63,21 +75,29 @@ export default function TransactionModal({
   const activeTx = open ? transaction : lastTxRef.current
   const isEdit = Boolean(activeTx)
 
-  const [entryMode, setEntryMode] = useState('manual')
+  const cameraInputRef = useRef(null)
+  const galleryInputRef = useRef(null)
+
+  const [entryMode, setEntryMode] = useState('manual') // 'manual' | 'ai' | 'scan'
   const [form, setForm] = useState(() => initialForm(initialType, wallets, transaction))
   const [aiText, setAiText] = useState('')
   const [parsing, setParsing] = useState(false)
-  const [aiFilled, setAiFilled] = useState(false)
+  const [scanning, setScanning] = useState(false)
+  const [scanPreview, setScanPreview] = useState(null)
+  const [aiFilledBanner, setAiFilledBanner] = useState('')
   const [saving, setSaving] = useState(false)
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [deleting, setDeleting] = useState(false)
+
+  const allCategories = useMemo(() => mergeCategories(customCategories), [customCategories])
 
   useEffect(() => {
     if (open) {
       setForm(initialForm(initialType, wallets, transaction))
       setEntryMode(transaction ? 'manual' : initialTab)
       setAiText('')
-      setAiFilled(false)
+      setScanPreview(null)
+      setAiFilledBanner('')
       setConfirmDelete(false)
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -87,6 +107,13 @@ export default function TransactionModal({
   const isExpense = form.type === 'expense'
   const selectedWallet = wallets.find((w) => w.id === form.walletId)
   const isTransferEdit = isEdit && form.category === TRANSFER_CATEGORY
+  const isDebtEdit = isEdit && form.category === 'Utang & Piutang'
+  const isOrphanCategory =
+    isEdit &&
+    Boolean(form.category) &&
+    !isTransferEdit &&
+    !isDebtEdit &&
+    !allCategories.some((c) => c.value === form.category)
 
   function switchType(type) {
     setForm((f) => ({
@@ -98,11 +125,16 @@ export default function TransactionModal({
 
   async function handleAiParse(e) {
     e?.preventDefault()
+    if (busy) return
     const prompt = aiText.trim()
     if (!prompt) return toast.error('Ketik kalimat transaksi terlebih dahulu.')
     setParsing(true)
     try {
-      const parsed = await parseTransactionWithAI({ text: prompt, wallets })
+      const parsed = await parseTransactionWithAI({
+        text: prompt,
+        wallets,
+        customCategories,
+      })
       const matchedWallet =
         wallets.find((w) => w.name.toLowerCase() === (parsed.walletName || '').toLowerCase()) ??
         wallets[0]
@@ -115,7 +147,7 @@ export default function TransactionModal({
         walletId: matchedWallet?.id ?? f.walletId,
         note: parsed.note || prompt,
       }))
-      setAiFilled(true)
+      setAiFilledBanner('Diisi otomatis oleh AI — periksa lalu tekan Simpan.')
       setEntryMode('manual')
       toast.success('Berhasil dianalisis AI! Cek detail lalu tekan Simpan.')
     } catch (err) {
@@ -125,8 +157,43 @@ export default function TransactionModal({
     }
   }
 
+  async function handleReceiptFile(e) {
+    const file = e.target.files?.[0]
+    e.target.value = ''
+    if (!file) return
+
+    setScanning(true)
+    try {
+      const compressed = await compressReceiptImage(file, { maxWidth: 1024, quality: 0.7 })
+      setScanPreview(compressed.dataUrl)
+
+      const scanned = await scanReceiptWithAI({
+        imageBase64: compressed.base64,
+        customCategories,
+      })
+
+      setForm((f) => ({
+        ...f,
+        type: 'expense',
+        amount: scanned.amount > 0 ? String(scanned.amount) : f.amount,
+        category: scanned.category || 'Belanja',
+        note: scanned.note || f.note,
+        date: scanned.date || toDateInputValue(),
+      }))
+      setAiFilledBanner('Struk berhasil dipindai AI! Pilih dompet lalu tekan Simpan.')
+      setEntryMode('manual')
+      toast.success('Struk berhasil dipindai! Cek nominal & pilih dompet.')
+    } catch (err) {
+      toast.error(err.message)
+      setScanPreview(null)
+    } finally {
+      setScanning(false)
+    }
+  }
+
   async function handleSubmit(e) {
     e?.preventDefault()
+    if (busy) return
     const amount = Number(form.amount)
     if (!amount || amount <= 0) return toast.error('Nominal harus lebih dari 0.')
     if (!form.walletId) return toast.error('Pilih dompet terlebih dahulu.')
@@ -166,7 +233,7 @@ export default function TransactionModal({
   }
 
   async function handleDelete() {
-    if (!activeTx) return
+    if (!activeTx || deleting) return
     setDeleting(true)
     try {
       await deleteTransaction(activeTx.id)
@@ -181,7 +248,7 @@ export default function TransactionModal({
     }
   }
 
-  const busy = saving || parsing || deleting
+  const busy = saving || parsing || scanning || deleting
 
   return (
     <>
@@ -236,10 +303,11 @@ export default function TransactionModal({
         ) : (
           <div className="space-y-4">
             {!isEdit && (
-              <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800">
+              <div className="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800">
                 {[
                   { value: 'manual', label: 'Manual' },
-                  { value: 'ai', label: 'Ketik Cepat AI', icon: Sparkles },
+                  { value: 'ai', label: 'Ketik AI', icon: Sparkles, iconCls: 'text-violet-500' },
+                  { value: 'scan', label: 'Scan Struk', icon: Camera, iconCls: 'text-emerald-500' },
                 ].map((m) => {
                   const active = entryMode === m.value
                   const Icon = m.icon
@@ -249,7 +317,7 @@ export default function TransactionModal({
                       type="button"
                       disabled={busy}
                       onClick={() => setEntryMode(m.value)}
-                      className={`relative flex items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-semibold transition-colors ${
+                      className={`relative flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-semibold transition-colors ${
                         active
                           ? 'text-brand-700 dark:text-emerald-300'
                           : 'text-gray-500 dark:text-slate-400'
@@ -262,7 +330,7 @@ export default function TransactionModal({
                           className="absolute inset-0 rounded-lg bg-white shadow-xs dark:bg-slate-900"
                         />
                       )}
-                      {Icon && <Icon className="relative z-10 h-3.5 w-3.5 text-violet-500" />}
+                      {Icon && <Icon className={`relative z-10 h-3.5 w-3.5 ${m.iconCls}`} />}
                       <span className="relative z-10">{m.label}</span>
                     </button>
                   )
@@ -328,6 +396,106 @@ export default function TransactionModal({
                     {parsing ? 'Menganalisis...' : 'Analisis dengan AI'}
                   </Button>
                 </motion.form>
+              ) : entryMode === 'scan' && !isEdit ? (
+                <motion.div
+                  key="scan-form"
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.18 }}
+                  className="space-y-4"
+                >
+                  <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-3.5 text-xs leading-relaxed text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
+                    Foto atau unggah struk belanjamu. Gambar dikompres otomatis di perangkatmu lalu
+                    dipindai Gemini Vision untuk mengisi nominal, toko, kategori, dan tanggal.
+                  </div>
+
+                  <input
+                    ref={cameraInputRef}
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleReceiptFile}
+                    className="hidden"
+                  />
+                  <input
+                    ref={galleryInputRef}
+                    type="file"
+                    accept="image/*"
+                    onChange={handleReceiptFile}
+                    className="hidden"
+                  />
+
+                  {scanning ? (
+                    <div className="relative overflow-hidden rounded-2xl border border-emerald-200 bg-slate-900 dark:border-emerald-800">
+                      {scanPreview ? (
+                        <img
+                          src={scanPreview}
+                          alt="Pratinjau struk sedang dipindai"
+                          className="mx-auto max-h-60 w-full object-contain opacity-65"
+                        />
+                      ) : (
+                        <div className="h-52 w-full bg-slate-800" />
+                      )}
+                      <motion.div
+                        initial={{ top: '0%' }}
+                        animate={{ top: ['0%', '92%', '0%'] }}
+                        transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
+                        className="pointer-events-none absolute inset-x-0 h-1 bg-emerald-400 shadow-[0_0_18px_4px_rgba(52,211,153,0.9)]"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 py-3 text-center">
+                        <p className="inline-flex items-center gap-2 text-xs font-bold text-white">
+                          <Sparkles className="h-3.5 w-3.5 animate-pulse text-emerald-400" />
+                          Memindai struk dengan AI...
+                        </p>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 gap-3">
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        whileHover={{ y: -2 }}
+                        transition={SPRING_SNAPPY}
+                        onClick={() => cameraInputRef.current?.click()}
+                        className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-4 py-7 text-center transition-colors hover:border-emerald-500 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/30 dark:hover:border-emerald-600"
+                      >
+                        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm">
+                          <Camera className="h-5 w-5" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-bold text-gray-900 dark:text-slate-100">
+                            Ambil Foto
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-gray-500 dark:text-slate-400">
+                            Buka kamera HP
+                          </p>
+                        </div>
+                      </motion.button>
+
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.96 }}
+                        whileHover={{ y: -2 }}
+                        transition={SPRING_SNAPPY}
+                        onClick={() => galleryInputRef.current?.click()}
+                        className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/80 px-4 py-7 text-center transition-colors hover:border-brand-500 hover:bg-brand-50/50 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-emerald-600"
+                      >
+                        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-xs dark:bg-slate-800 dark:text-emerald-400">
+                          <ImageIcon className="h-5 w-5" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-bold text-gray-900 dark:text-slate-100">
+                            Pilih Galeri
+                          </p>
+                          <p className="mt-0.5 text-[11px] text-gray-500 dark:text-slate-400">
+                            Unggah foto struk
+                          </p>
+                        </div>
+                      </motion.button>
+                    </div>
+                  )}
+                </motion.div>
               ) : (
                 <motion.form
                   key="manual-form"
@@ -338,10 +506,10 @@ export default function TransactionModal({
                   onSubmit={handleSubmit}
                   className="space-y-4"
                 >
-                  {aiFilled && (
+                  {aiFilledBanner && (
                     <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
-                      <span>Diisi otomatis oleh AI — periksa lalu tekan Simpan.</span>
+                      <span>{aiFilledBanner}</span>
                     </div>
                   )}
 
@@ -370,7 +538,7 @@ export default function TransactionModal({
                       value={form.amount}
                       onChange={(v) => set('amount', v)}
                       large
-                      autoFocus={!isEdit && !aiFilled}
+                      autoFocus={!isEdit && !aiFilledBanner}
                     />
                   </Field>
 
@@ -406,7 +574,31 @@ export default function TransactionModal({
                           Transfer
                         </button>
                       )}
-                      {CATEGORIES.map(({ value, icon: Icon }) => {
+                      {isDebtEdit && (
+                        <button
+                          type="button"
+                          onClick={() => set('category', 'Utang & Piutang')}
+                          className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center text-[10px] leading-tight font-medium transition ${
+                            form.category === 'Utang & Piutang'
+                              ? 'border-violet-500 bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300'
+                              : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
+                          }`}
+                        >
+                          <Handshake className="h-4 w-4" />
+                          Utang & Piutang
+                        </button>
+                      )}
+                      {isOrphanCategory && (
+                        <button
+                          type="button"
+                          onClick={() => set('category', form.category)}
+                          className="flex flex-col items-center gap-1 rounded-xl border border-brand-500 bg-brand-50 px-1 py-2 text-center text-[10px] leading-tight font-medium text-brand-700 transition dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300"
+                        >
+                          <Tag className="h-4 w-4" />
+                          <span className="line-clamp-2 break-words">{form.category}</span>
+                        </button>
+                      )}
+                      {allCategories.map(({ value, icon: Icon }) => {
                         const active = form.category === value
                         return (
                           <button
@@ -420,7 +612,7 @@ export default function TransactionModal({
                             }`}
                           >
                             <Icon className="h-4 w-4" />
-                            {value}
+                            <span className="line-clamp-2 break-words">{value}</span>
                           </button>
                         )
                       })}

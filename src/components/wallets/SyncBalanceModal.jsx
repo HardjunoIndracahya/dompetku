@@ -25,6 +25,7 @@ export default function SyncBalanceModal({ wallet, onClose, onSaved }) {
 
   async function handleSave(e) {
     e?.preventDefault()
+    if (saving || !wallet) return
     if (amount === '') return toast.error('Masukkan saldo aktual.')
     const next = Number(amount) * (negative ? -1 : 1)
     setSaving(true)

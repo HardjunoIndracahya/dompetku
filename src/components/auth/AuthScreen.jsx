@@ -42,6 +42,7 @@ export default function AuthScreen() {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    if (submitting) return
     if (!isSupabaseConfigured) {
       toast.error('Supabase belum dikonfigurasi. Isi file .env terlebih dahulu.')
       return

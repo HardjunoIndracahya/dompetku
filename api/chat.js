@@ -1,6 +1,8 @@
 const GEMINI_ENDPOINT =
   'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent'
 
+const FETCH_TIMEOUT_MS = 25_000
+
 const DEFAULT_CATEGORIES = [
   'Makan & minum',
   'Transportasi',
@@ -11,6 +13,58 @@ const DEFAULT_CATEGORIES = [
   'Gaji',
   'Lainnya',
 ]
+
+async function fetchGemini(apiKey, payload) {
+  const controller = new AbortController()
+  const timer = setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS)
+
+  try {
+    const res = await fetch(GEMINI_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': apiKey,
+      },
+      body: JSON.stringify(payload),
+      signal: controller.signal,
+    })
+    const data = await res.json().catch(() => null)
+    return { res, data }
+  } catch (err) {
+    if (err?.name === 'AbortError') {
+      const timeoutErr = new Error('Permintaan ke AI terlalu lama (timeout). Silakan coba lagi.')
+      timeoutErr.statusCode = 504
+      throw timeoutErr
+    }
+    throw err
+  } finally {
+    clearTimeout(timer)
+  }
+}
+
+function stripMarkdownFences(rawText) {
+  let cleaned = String(rawText ?? '')
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim()
+
+  // Extract first JSON object block if Gemini wrapped it with stray text
+  const firstBrace = cleaned.indexOf('{')
+  const lastBrace = cleaned.lastIndexOf('}')
+  if (firstBrace !== -1 && lastBrace > firstBrace) {
+    cleaned = cleaned.slice(firstBrace, lastBrace + 1)
+  }
+  return cleaned
+}
+
+function extractReplyText(data) {
+  return (
+    data?.candidates?.[0]?.content?.parts
+      ?.map((p) => p.text ?? '')
+      .join('')
+      .trim() || ''
+  )
+}
 
 function buildSystemInstruction(context) {
   const contextJson = context ? JSON.stringify(context) : '{}'
@@ -47,6 +101,23 @@ function buildParseInstruction(wallets, categories) {
   ].join('\n')
 }
 
+function buildScanReceiptInstruction(categories) {
+  const safeCategories = Array.isArray(categories) && categories.length > 0 ? categories : DEFAULT_CATEGORIES
+
+  return [
+    'Kamu adalah pemindai struk belanja (receipt OCR) keuangan pribadi bahasa Indonesia.',
+    'Tugasmu: baca foto struk lalu kembalikan SATU objek JSON mentah SAJA (tanpa markdown, tanpa backtick, tanpa teks tambahan).',
+    'Skema JSON WAJIB:',
+    '{ "amount": number, "category": string, "note": string, "date": "YYYY-MM-DD" }',
+    '',
+    'Aturan ketat:',
+    '- "amount": total akhir pembayaran (Grand Total / Total Bayar / Total) sebagai angka bulat Rupiah tanpa titik atau koma. Jika tidak terbaca, isi 0.',
+    `- "category": HARUS salah satu persis dari daftar ini: ${JSON.stringify(safeCategories)}. Pilih yang paling sesuai dengan toko/item, default "Lainnya".`,
+    '- "note": gabungkan nama toko/merchant + item utama secara ringkas (maks 100 karakter, mis. "Indomaret - Aqua, Roti, Kopi").',
+    '- "date": tanggal transaksi di struk berformat persis "YYYY-MM-DD". Jika tanggal tidak terbaca atau tidak jelas, isi "".',
+  ].join('\n')
+}
+
 function buildContents(history, message) {
   const raw = Array.isArray(history) ? history.slice(-10) : []
   const cleaned = []
@@ -71,56 +142,60 @@ function buildContents(history, message) {
   return cleaned
 }
 
+function matchCategory(rawCat, safeCategories, fallback = 'Lainnya') {
+  const clean = String(rawCat ?? '').trim()
+  if (!clean) return fallback
+  return (
+    safeCategories.find((c) => c.toLowerCase() === clean.toLowerCase()) ??
+    safeCategories.find((c) => c.toLowerCase().includes(clean.toLowerCase())) ??
+    fallback
+  )
+}
+
 function normalizeParsedTransaction(raw, wallets, categories) {
   const safeCategories = Array.isArray(categories) && categories.length > 0 ? categories : DEFAULT_CATEGORIES
   const safeWallets = Array.isArray(wallets) ? wallets : []
 
   const type = raw?.type === 'income' ? 'income' : 'expense'
   const amount = Math.max(0, Math.round(Number(raw?.amount) || 0))
-
-  const rawCat = String(raw?.category ?? '').trim()
-  const matchedCat =
-    safeCategories.find((c) => c.toLowerCase() === rawCat.toLowerCase()) ??
-    (type === 'income' && safeCategories.includes('Gaji') && /gaji/i.test(rawCat) ? 'Gaji' : 'Lainnya')
+  const category = matchCategory(raw?.category, safeCategories, 'Lainnya')
 
   const rawWallet = String(raw?.walletName ?? '').trim()
-  const matchedWallet =
+  const walletName =
     safeWallets.find((w) => w.toLowerCase() === rawWallet.toLowerCase()) ??
     safeWallets.find((w) => rawWallet && w.toLowerCase().includes(rawWallet.toLowerCase())) ??
     ''
 
   const note = String(raw?.note ?? '').trim().slice(0, 120)
 
-  return {
-    type,
-    amount,
-    category: matchedCat,
-    walletName: matchedWallet,
-    note,
-  }
+  return { type, amount, category, walletName, note }
+}
+
+function normalizeScannedReceipt(raw, categories) {
+  const safeCategories = Array.isArray(categories) && categories.length > 0 ? categories : DEFAULT_CATEGORIES
+  const amount = Math.max(0, Math.round(Number(raw?.amount) || 0))
+  const category = matchCategory(raw?.category, safeCategories, 'Lainnya')
+  const note = String(raw?.note ?? '').trim().slice(0, 120)
+
+  const rawDate = String(raw?.date ?? '').trim()
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : ''
+
+  return { amount, category, note, date: validDate }
 }
 
 async function handleParseTransaction({ apiKey, message, wallets, categories }, res) {
-  const geminiRes = await fetch(GEMINI_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      'x-goog-api-key': apiKey,
+  const { res: geminiRes, data } = await fetchGemini(apiKey, {
+    systemInstruction: {
+      parts: [{ text: buildParseInstruction(wallets, categories) }],
     },
-    body: JSON.stringify({
-      systemInstruction: {
-        parts: [{ text: buildParseInstruction(wallets, categories) }],
-      },
-      contents: [{ role: 'user', parts: [{ text: message.trim() }] }],
-      generationConfig: {
-        temperature: 0.1,
-        maxOutputTokens: 256,
-        responseMimeType: 'application/json',
-      },
-    }),
+    contents: [{ role: 'user', parts: [{ text: message.trim() }] }],
+    generationConfig: {
+      temperature: 0.1,
+      maxOutputTokens: 256,
+      responseMimeType: 'application/json',
+    },
   })
 
-  const data = await geminiRes.json().catch(() => null)
   if (!geminiRes.ok) {
     const upstream = data?.error?.message || `Status ${geminiRes.status}`
     return res.status(geminiRes.status >= 500 ? 502 : geminiRes.status).json({
@@ -128,29 +203,78 @@ async function handleParseTransaction({ apiKey, message, wallets, categories }, 
     })
   }
 
-  const rawText = data?.candidates?.[0]?.content?.parts
-    ?.map((p) => p.text ?? '')
-    .join('')
-    .trim()
-
+  const rawText = extractReplyText(data)
   if (!rawText) {
     return res.status(502).json({ error: 'AI tidak dapat membaca kalimat transaksi.' })
   }
 
-  const cleanedJson = rawText
-    .replace(/^```(?:json)?\s*/i, '')
-    .replace(/\s*```$/i, '')
-    .trim()
-
   let parsedObj
   try {
-    parsedObj = JSON.parse(cleanedJson)
+    parsedObj = JSON.parse(stripMarkdownFences(rawText))
   } catch {
     return res.status(502).json({ error: 'Format hasil AI tidak valid. Coba kalimat yang lebih jelas.' })
   }
 
   return res.status(200).json({
     parsed: normalizeParsedTransaction(parsedObj, wallets, categories),
+  })
+}
+
+async function handleScanReceipt({ apiKey, imageBase64, categories }, res) {
+  if (typeof imageBase64 !== 'string' || !imageBase64.trim()) {
+    return res.status(400).json({ error: 'Gambar struk tidak boleh kosong.' })
+  }
+  const cleanBase64 = imageBase64.replace(/^data:image\/[a-zA-Z0-9.+-]+;base64,/, '').trim()
+  if (cleanBase64.length > 5_500_000) {
+    return res.status(413).json({ error: 'Ukuran gambar terlalu besar. Coba foto ulang strukmu.' })
+  }
+
+  const { res: geminiRes, data } = await fetchGemini(apiKey, {
+    systemInstruction: {
+      parts: [{ text: buildScanReceiptInstruction(categories) }],
+    },
+    contents: [
+      {
+        role: 'user',
+        parts: [
+          {
+            inlineData: {
+              mimeType: 'image/jpeg',
+              data: cleanBase64,
+            },
+          },
+          { text: 'Ekstrak data struk belanja ini menjadi JSON sesuai skema.' },
+        ],
+      },
+    ],
+    generationConfig: {
+      temperature: 0.1,
+      maxOutputTokens: 320,
+      responseMimeType: 'application/json',
+    },
+  })
+
+  if (!geminiRes.ok) {
+    const upstream = data?.error?.message || `Status ${geminiRes.status}`
+    return res.status(geminiRes.status >= 500 ? 502 : geminiRes.status).json({
+      error: `Gagal memindai struk: ${upstream}`,
+    })
+  }
+
+  const rawText = extractReplyText(data)
+  if (!rawText) {
+    return res.status(502).json({ error: 'Struk tidak terbaca. Pastikan foto jelas dan tidak buram.' })
+  }
+
+  let parsedObj
+  try {
+    parsedObj = JSON.parse(stripMarkdownFences(rawText))
+  } catch {
+    return res.status(502).json({ error: 'Gagal membaca hasil struk dari AI. Coba foto ulang.' })
+  }
+
+  return res.status(200).json({
+    scanned: normalizeScannedReceipt(parsedObj, categories),
   })
 }
 
@@ -179,35 +303,40 @@ export default async function handler(req, res) {
     }
   }
 
-  const { mode = 'chat', message, history = [], context = null, wallets = [], categories = [] } = body ?? {}
-  if (typeof message !== 'string' || !message.trim()) {
-    return res.status(400).json({ error: 'Pesan tidak boleh kosong.' })
-  }
+  const {
+    mode = 'chat',
+    message,
+    history = [],
+    context = null,
+    wallets = [],
+    categories = [],
+    imageBase64 = '',
+  } = body ?? {}
 
   try {
+    if (mode === 'scan_receipt') {
+      return await handleScanReceipt({ apiKey, imageBase64, categories }, res)
+    }
+
+    if (typeof message !== 'string' || !message.trim()) {
+      return res.status(400).json({ error: 'Pesan tidak boleh kosong.' })
+    }
+
     if (mode === 'parse_transaction') {
       return await handleParseTransaction({ apiKey, message, wallets, categories }, res)
     }
 
-    const geminiRes = await fetch(GEMINI_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'x-goog-api-key': apiKey,
+    const { res: geminiRes, data } = await fetchGemini(apiKey, {
+      systemInstruction: {
+        parts: [{ text: buildSystemInstruction(context) }],
       },
-      body: JSON.stringify({
-        systemInstruction: {
-          parts: [{ text: buildSystemInstruction(context) }],
-        },
-        contents: buildContents(history, message),
-        generationConfig: {
-          temperature: 0.7,
-          maxOutputTokens: 1024,
-        },
-      }),
+      contents: buildContents(history, message),
+      generationConfig: {
+        temperature: 0.7,
+        maxOutputTokens: 1024,
+      },
     })
 
-    const data = await geminiRes.json().catch(() => null)
     if (!geminiRes.ok) {
       const upstream = data?.error?.message || `Status ${geminiRes.status}`
       return res.status(geminiRes.status >= 500 ? 502 : geminiRes.status).json({
@@ -215,17 +344,16 @@ export default async function handler(req, res) {
       })
     }
 
-    const reply = data?.candidates?.[0]?.content?.parts
-      ?.map((p) => p.text ?? '')
-      .join('')
-      .trim()
-
+    const reply = extractReplyText(data)
     if (!reply) {
       return res.status(502).json({ error: 'AI tidak memberikan jawaban. Silakan coba lagi.' })
     }
 
     return res.status(200).json({ reply })
   } catch (err) {
-    return res.status(500).json({ error: `Terjadi kesalahan server: ${err.message}` })
+    const status = err?.statusCode || 500
+    return res.status(status).json({
+      error: err?.message || 'Terjadi kesalahan pada server AI.',
+    })
   }
 }

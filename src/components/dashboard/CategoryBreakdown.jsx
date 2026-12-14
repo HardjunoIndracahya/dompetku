@@ -4,13 +4,16 @@ import { SectionHeader } from '../wallets/WalletSection'
 import { PrivacyMask } from '../ui/AnimatedAmount'
 import Skeleton from '../ui/Skeleton'
 import EmptyState from '../ui/EmptyState'
-import { getCategoryIcon } from '../../lib/categories'
+import { getCategoryMeta } from '../../lib/categories'
 import { formatMonthYear, formatRupiah } from '../../utils/format'
 import { LIST_ITEM, LIST_STAGGER } from '../../lib/motion'
+import { useAuth } from '../../context/AuthContext'
 
 const pct = new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 })
 
 export default function CategoryBreakdown({ breakdown, loading, hidden }) {
+  const { customCategories } = useAuth()
+
   return (
     <section className="mt-6">
       <SectionHeader title={`Pengeluaran ${formatMonthYear()}`} />
@@ -44,10 +47,10 @@ export default function CategoryBreakdown({ breakdown, loading, hidden }) {
             className="space-y-4"
           >
             {breakdown.items.map(({ category, amount, percent }) => {
-              const Icon = getCategoryIcon(category)
+              const { icon: Icon, badge } = getCategoryMeta(category, customCategories)
               return (
                 <motion.li key={category} variants={LIST_ITEM} className="flex items-center gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-emerald-950/70 dark:text-emerald-400">
+                  <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${badge}`}>
                     <Icon className="h-4 w-4" />
                   </div>
                   <div className="min-w-0 flex-1">

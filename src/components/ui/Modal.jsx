@@ -38,7 +38,7 @@ export default function Modal({ open, onClose, title, children, footer }) {
             animate={{ y: 0, opacity: 1 }}
             exit={{ y: '100%', opacity: 0.9 }}
             transition={SPRING_SHEET}
-            className="relative flex max-h-[90vh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:border dark:border-slate-800 dark:bg-slate-900"
+            className="relative flex max-h-[85vh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:border dark:border-slate-800 dark:bg-slate-900"
           >
             <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-gray-200 sm:hidden dark:bg-slate-700" />
             <div className="flex items-center justify-between px-5 pt-4 pb-3 sm:pt-5">

@@ -42,4 +42,17 @@ export default defineConfig({
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks: {
+          'react-vendor': ['react', 'react-dom'],
+          'motion-vendor': ['framer-motion'],
+          'supabase-vendor': ['@supabase/supabase-js'],
+          'markdown-vendor': ['react-markdown'],
+          'icons-vendor': ['lucide-react'],
+        },
+      },
+    },
+  },
 })

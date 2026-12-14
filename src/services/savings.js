@@ -15,12 +15,16 @@ export async function fetchSavingsGoals() {
 }
 
 export async function createSavingsGoal({ userId, name, targetAmount }) {
+  const numericTarget = Number(targetAmount)
+  if (!Number.isFinite(numericTarget) || numericTarget <= 0) {
+    throw new Error('Target nominal tidak valid.')
+  }
   const { data, error } = await supabase
     .from('savings_goals')
     .insert({
       user_id: userId,
       name,
-      target_amount: targetAmount,
+      target_amount: numericTarget,
       current_amount: 0,
     })
     .select('id, name, target_amount, current_amount, created_at')
@@ -43,6 +47,9 @@ export async function deleteSavingsGoal(goalId) {
  * using optimistic concurrency (compare-and-set on the previous value).
  */
 async function adjustGoalAmount(goalId, delta, maxRetries = 3) {
+  const numericDelta = Number(delta)
+  if (!Number.isFinite(numericDelta)) throw new Error('Nominal tabungan tidak valid.')
+
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     const { data: goal, error: readError } = await supabase
       .from('savings_goals')
@@ -52,7 +59,7 @@ async function adjustGoalAmount(goalId, delta, maxRetries = 3) {
     if (readError) throw readError
 
     const current = goal.current_amount
-    const next = Number(current) + Number(delta)
+    const next = (Number(current) || 0) + numericDelta
 
     const { data: updated, error: writeError } = await supabase
       .from('savings_goals')

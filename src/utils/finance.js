@@ -199,3 +199,40 @@ export function calculateFinancialHealth({
     ],
   }
 }
+
+/**
+ * Evaluates a recurring bill's status for the current month.
+ * Clamps `dueDay` (e.g. 31) to the actual last day of the month (28/29/30/31).
+ */
+export function getBillDueInfo(bill, now = new Date()) {
+  const currentMonth = monthKey(now)
+  const isPaidThisMonth = bill?.lastPaidMonth === currentMonth
+  const daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate()
+  const rawDay = Math.min(31, Math.max(1, Math.round(Number(bill?.dueDay) || 1)))
+  const effectiveDueDay = Math.min(rawDay, daysInMonth)
+  const daysUntilDue = effectiveDueDay - now.getDate()
+  const isOverdue = !isPaidThisMonth && daysUntilDue < 0
+  const isDueSoon = !isPaidThisMonth && daysUntilDue <= 3
+
+  let dueLabel = `Tgl ${effectiveDueDay}`
+  if (isPaidThisMonth) {
+    dueLabel = 'Sudah dibayar bulan ini'
+  } else if (daysUntilDue < 0) {
+    dueLabel = `Terlewat ${Math.abs(daysUntilDue)} hari (Tgl ${effectiveDueDay})`
+  } else if (daysUntilDue === 0) {
+    dueLabel = 'Jatuh tempo hari ini'
+  } else if (daysUntilDue <= 3) {
+    dueLabel = `Jatuh tempo ${daysUntilDue} hari lagi`
+  }
+
+  return {
+    currentMonth,
+    effectiveDueDay,
+    daysUntilDue,
+    isPaidThisMonth,
+    isOverdue,
+    isDueSoon,
+    dueLabel,
+  }
+}
+

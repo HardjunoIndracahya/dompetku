@@ -46,6 +46,7 @@ export default function TransferModal({ open, wallets, onClose, onSaved, onCreat
 
   async function handleSubmit(e) {
     e?.preventDefault()
+    if (saving) return
     if (!numericAmount || numericAmount <= 0) return toast.error('Nominal transfer harus lebih dari 0.')
     if (!form.fromWalletId || !form.toWalletId) return toast.error('Pilih dompet asal dan tujuan.')
     if (sameWallet) return toast.error('Dompet asal dan tujuan tidak boleh sama.')

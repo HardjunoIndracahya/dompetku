@@ -14,6 +14,7 @@ export function useTransactionDelete(onDeleted) {
   const [deleting, setDeleting] = useState(false)
 
   async function handleDelete() {
+    if (!toDelete || deleting) return
     setDeleting(true)
     try {
       await deleteTransaction(toDelete.id)
