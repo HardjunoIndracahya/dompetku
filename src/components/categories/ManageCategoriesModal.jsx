@@ -16,7 +16,7 @@ import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
 import { SPRING_SNAPPY } from '../../lib/motion'
 
-const EMPTY_FORM = { name: '', icon: 'coffee', color: 'emerald' }
+const EMPTY_FORM = { name: '', icon: 'coffee', color: 'indigo' }
 
 export default function ManageCategoriesModal({ open, onClose }) {
   const { customCategories, updateUserMetadata } = useAuth()
@@ -98,25 +98,25 @@ export default function ManageCategoriesModal({ open, onClose }) {
         <div className="space-y-5">
           {/* Custom Categories List */}
           <div>
-            <p className="mb-2 text-xs font-medium text-gray-600 dark:text-slate-300">
+            <p className="mb-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
               Kategori custom ({customCategories.length})
             </p>
             {customCategories.length === 0 ? (
-              <div className="flex items-center gap-3 rounded-2xl border border-dashed border-gray-200 px-3.5 py-3 text-xs text-gray-500 dark:border-slate-700 dark:text-slate-400">
-                <Tag className="h-4 w-4 shrink-0 text-gray-400 dark:text-slate-500" />
+              <div className="flex items-center gap-3 rounded-2xl border border-dashed border-zinc-300 px-3.5 py-3 text-xs text-zinc-500 dark:border-white/15 dark:text-zinc-400">
+                <Tag className="h-4 w-4 shrink-0 text-zinc-400 dark:text-zinc-500" />
                 <span>Belum ada kategori custom. Tambahkan di bawah sesuai kebutuhanmu.</span>
               </div>
             ) : (
-              <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-100 dark:divide-slate-800 dark:border-slate-800">
+              <ul className="divide-y divide-zinc-200/60 rounded-2xl border border-zinc-200/80 dark:divide-white/5 dark:border-white/10">
                 {customCategories.map((cat) => {
                   const Icon = getCustomIconComponent(cat.icon)
                   const badge = getCustomColorBadge(cat.color)
                   return (
                     <li key={cat.id} className="flex items-center gap-3 px-3 py-2.5">
-                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg ${badge}`}>
+                      <span className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl ${badge}`}>
                         <Icon className="h-4 w-4" />
                       </span>
-                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-gray-800 dark:text-slate-100">
+                      <span className="min-w-0 flex-1 truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
                         {cat.name}
                       </span>
                       <motion.button
@@ -124,7 +124,7 @@ export default function ManageCategoriesModal({ open, onClose }) {
                         whileTap={{ scale: 0.88 }}
                         transition={SPRING_SNAPPY}
                         onClick={() => setToDelete(cat)}
-                        className="rounded-lg p-1.5 text-gray-400 hover:bg-red-50 hover:text-red-500 dark:text-slate-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                        className="rounded-xl p-1.5 text-zinc-400 hover:bg-rose-500/10 hover:text-rose-500 dark:text-zinc-500 dark:hover:text-rose-400"
                         aria-label={`Hapus kategori ${cat.name}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -139,8 +139,8 @@ export default function ManageCategoriesModal({ open, onClose }) {
           {/* Create Form */}
           <form onSubmit={handleCreate} className="space-y-4">
             <div className="flex items-center justify-between">
-              <p className="text-xs font-medium text-gray-600 dark:text-slate-300">Tambah kategori baru</p>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-gray-100 bg-gray-50 px-2.5 py-1 text-[11px] font-semibold text-gray-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Tambah kategori baru</p>
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-zinc-200/80 bg-zinc-100/80 px-2.5 py-1 text-[11px] font-semibold text-zinc-700 dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-200">
                 <span className={`flex h-5 w-5 items-center justify-center rounded-md ${previewBadge}`}>
                   <PreviewIcon className="h-3 w-3" />
                 </span>
@@ -158,7 +158,7 @@ export default function ManageCategoriesModal({ open, onClose }) {
             </Field>
 
             <div>
-              <span className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-slate-300">
+              <span className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 Pilih warna
               </span>
               <div className="flex flex-wrap gap-2">
@@ -174,7 +174,7 @@ export default function ManageCategoriesModal({ open, onClose }) {
                       aria-label={`Warna ${c.label}`}
                       className={`flex h-8 w-8 items-center justify-center rounded-full border-2 transition ${
                         active
-                          ? 'border-gray-900 scale-110 dark:border-white'
+                          ? 'border-zinc-900 scale-110 dark:border-white'
                           : 'border-transparent hover:scale-105'
                       }`}
                     >
@@ -186,7 +186,7 @@ export default function ManageCategoriesModal({ open, onClose }) {
             </div>
 
             <div>
-              <span className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-slate-300">
+              <span className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                 Pilih ikon
               </span>
               <div className="grid grid-cols-4 gap-2">
@@ -199,10 +199,10 @@ export default function ManageCategoriesModal({ open, onClose }) {
                       whileTap={{ scale: 0.94 }}
                       transition={SPRING_SNAPPY}
                       onClick={() => setForm((f) => ({ ...f, icon: key }))}
-                      className={`flex flex-col items-center gap-1 rounded-xl border py-2 text-[10px] font-medium transition ${
+                      className={`flex flex-col items-center gap-1 rounded-2xl border py-2 text-[10px] font-medium transition ${
                         active
-                          ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
-                          : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
+                          ? 'border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
+                          : 'border-zinc-200/80 text-zinc-500 hover:bg-zinc-100 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-zinc-800'
                       }`}
                     >
                       <Icon className="h-4 w-4" />
@@ -221,14 +221,14 @@ export default function ManageCategoriesModal({ open, onClose }) {
 
           {/* Default categories reference */}
           <div>
-            <p className="mb-2 text-[11px] font-medium text-gray-400 dark:text-slate-500">
+            <p className="mb-2 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
               Kategori bawaan
             </p>
             <div className="flex flex-wrap gap-1.5">
               {CATEGORIES.map((c) => (
                 <span
                   key={c.value}
-                  className="rounded-lg bg-gray-100 px-2.5 py-1 text-[11px] font-medium text-gray-500 dark:bg-slate-800 dark:text-slate-400"
+                  className="rounded-lg bg-zinc-100 px-2.5 py-1 text-[11px] font-medium text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
                 >
                   {c.value}
                 </span>

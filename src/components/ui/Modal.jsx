@@ -3,7 +3,7 @@ import { AnimatePresence, motion } from 'framer-motion'
 import { X } from 'lucide-react'
 import { SPRING_SHEET, SPRING_SNAPPY } from '../../lib/motion'
 
-/** Spring bottom-sheet modal (mobile) that centers cleanly on wider screens. */
+/** Spring bottom-sheet modal (mobile) with Obsidian glass aesthetic. */
 export default function Modal({ open, onClose, title, children, footer }) {
   useEffect(() => {
     if (!open) return
@@ -30,24 +30,27 @@ export default function Modal({ open, onClose, title, children, footer }) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.18, ease: 'easeOut' }}
-            className="absolute inset-0 bg-black/45 backdrop-blur-xs dark:bg-black/65"
+            className="absolute inset-0 bg-black/50 backdrop-blur-sm dark:bg-black/75"
             onClick={onClose}
           />
           <motion.div
-            initial={{ y: '100%', opacity: 0.9 }}
+            initial={{ y: '100%', opacity: 0.92 }}
             animate={{ y: 0, opacity: 1 }}
-            exit={{ y: '100%', opacity: 0.9 }}
+            exit={{ y: '100%', opacity: 0.92 }}
             transition={SPRING_SHEET}
-            className="relative flex max-h-[85vh] w-full max-w-md flex-col rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:border dark:border-slate-800 dark:bg-slate-900"
+            className="relative flex max-h-[85vh] w-full max-w-md flex-col rounded-t-3xl border border-zinc-200/80 bg-white/95 shadow-2xl backdrop-blur-xl sm:rounded-3xl dark:border-white/10 dark:bg-zinc-900/95"
           >
-            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-gray-200 sm:hidden dark:bg-slate-700" />
-            <div className="flex items-center justify-between px-5 pt-4 pb-3 sm:pt-5">
-              <h2 className="text-base font-bold text-gray-900 dark:text-slate-100">{title}</h2>
+            <div className="mx-auto mt-3 h-1 w-10 rounded-full bg-zinc-300 dark:bg-zinc-700" />
+            <div className="flex items-center justify-between px-5 pt-3.5 pb-3">
+              <h2 className="text-base font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+                {title}
+              </h2>
               <motion.button
+                type="button"
                 whileTap={{ scale: 0.9 }}
                 transition={SPRING_SNAPPY}
                 onClick={onClose}
-                className="rounded-full p-1.5 text-gray-500 hover:bg-gray-100 dark:text-slate-400 dark:hover:bg-slate-800"
+                className="rounded-full p-1.5 text-zinc-500 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
                 aria-label="Tutup"
               >
                 <X className="h-5 w-5" />
@@ -55,7 +58,7 @@ export default function Modal({ open, onClose, title, children, footer }) {
             </div>
             <div className="overflow-y-auto px-5 pb-4">{children}</div>
             {footer && (
-              <div className="border-t border-gray-100 px-5 py-4 dark:border-slate-800">{footer}</div>
+              <div className="border-t border-zinc-200/70 px-5 py-4 dark:border-white/10">{footer}</div>
             )}
           </motion.div>
         </div>

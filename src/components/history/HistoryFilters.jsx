@@ -18,19 +18,23 @@ export function MonthSwitcher({ month, onChange }) {
     (month.getFullYear() === now.getFullYear() && month.getMonth() >= now.getMonth())
 
   return (
-    <div className="flex items-center justify-between rounded-2xl bg-white/15 p-1">
+    <div className="flex items-center justify-between rounded-2xl border border-zinc-200/80 bg-white/80 p-1 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
       <button
+        type="button"
         onClick={() => onChange(addMonths(month, -1))}
-        className="rounded-xl p-2 hover:bg-white/15"
+        className="rounded-xl p-2 text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-white/10"
         aria-label="Bulan sebelumnya"
       >
         <ChevronLeft className="h-5 w-5" />
       </button>
-      <span className="text-sm font-semibold capitalize">{formatMonthYear(month)}</span>
+      <span className="text-sm font-bold text-zinc-900 capitalize dark:text-zinc-100">
+        {formatMonthYear(month)}
+      </span>
       <button
+        type="button"
         onClick={() => onChange(addMonths(month, 1))}
         disabled={isCurrentOrLater}
-        className="rounded-xl p-2 hover:bg-white/15 disabled:opacity-30 disabled:hover:bg-transparent"
+        className="rounded-xl p-2 text-zinc-600 transition-colors hover:bg-zinc-100 disabled:opacity-30 disabled:hover:bg-transparent dark:text-zinc-300 dark:hover:bg-white/10"
         aria-label="Bulan berikutnya"
       >
         <ChevronRight className="h-5 w-5" />
@@ -51,7 +55,7 @@ export default function HistoryFilters({ filters, onChange, wallets }) {
   return (
     <div className="space-y-2.5">
       <div className="relative">
-        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-gray-400 dark:text-slate-500" />
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 h-4 w-4 -translate-y-1/2 text-zinc-400 dark:text-zinc-500" />
         <input
           type="search"
           placeholder="Cari catatan…"
@@ -61,8 +65,9 @@ export default function HistoryFilters({ filters, onChange, wallets }) {
         />
         {filters.search && (
           <button
+            type="button"
             onClick={() => set('search', '')}
-            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-gray-400 hover:bg-gray-100 dark:text-slate-500 dark:hover:bg-slate-700"
+            className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-full p-1 text-zinc-400 hover:bg-zinc-100 dark:text-zinc-500 dark:hover:bg-zinc-800"
             aria-label="Hapus pencarian"
           >
             <X className="h-4 w-4" />
@@ -70,16 +75,16 @@ export default function HistoryFilters({ filters, onChange, wallets }) {
         )}
       </div>
 
-      <div className="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800">
+      <div className="grid grid-cols-3 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-950/70">
         {TYPES.map((t) => (
           <button
             key={t.value}
             type="button"
             onClick={() => set('type', t.value)}
-            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`rounded-xl py-1.5 text-xs font-semibold transition ${
               filters.type === t.value
-                ? 'bg-white text-brand-700 shadow-sm dark:bg-slate-900 dark:text-emerald-300'
-                : 'text-gray-500 dark:text-slate-400'
+                ? 'bg-white text-indigo-600 shadow-xs dark:bg-zinc-800 dark:text-indigo-400'
+                : 'text-zinc-500 dark:text-zinc-400'
             }`}
           >
             {t.label}
@@ -91,7 +96,7 @@ export default function HistoryFilters({ filters, onChange, wallets }) {
         <select
           value={filters.walletId}
           onChange={(e) => set('walletId', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-2.5 py-2 text-xs font-medium text-gray-700 outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          className="w-full rounded-2xl border border-zinc-200/90 bg-white px-3 py-2.5 text-xs font-medium text-zinc-700 outline-none focus:border-indigo-500 dark:border-white/10 dark:bg-zinc-950/70 dark:text-zinc-200"
           aria-label="Filter dompet"
         >
           <option value="all">Semua dompet</option>
@@ -105,7 +110,7 @@ export default function HistoryFilters({ filters, onChange, wallets }) {
         <select
           value={filters.category}
           onChange={(e) => set('category', e.target.value)}
-          className="w-full rounded-xl border border-gray-200 bg-white px-2.5 py-2 text-xs font-medium text-gray-700 outline-none focus:border-brand-500 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+          className="w-full rounded-2xl border border-zinc-200/90 bg-white px-3 py-2.5 text-xs font-medium text-zinc-700 outline-none focus:border-indigo-500 dark:border-white/10 dark:bg-zinc-950/70 dark:text-zinc-200"
           aria-label="Filter kategori"
         >
           <option value="all">Semua kategori</option>

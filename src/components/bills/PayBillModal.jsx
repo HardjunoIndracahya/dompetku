@@ -99,11 +99,13 @@ export default function PayBillModal({ bill, wallets, onClose, onPaid, onCreateW
       ) : (
         displayBill && (
           <form onSubmit={handleConfirm} className="space-y-4">
-            <div className="rounded-2xl bg-amber-50 px-4 py-3 text-amber-950 dark:bg-amber-950/50 dark:text-amber-100">
+            <div className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-4 py-3 text-zinc-900 dark:text-amber-100">
               <p className="text-xs opacity-80">
                 {displayBill.name} · {displayBill.category}
               </p>
-              <p className="mt-0.5 text-lg font-extrabold">-{formatRupiah(amount)}</p>
+              <p className="mt-0.5 text-lg font-extrabold text-rose-600 tabular-nums dark:text-rose-400">
+                -{formatRupiah(amount)}
+              </p>
               <p className="mt-0.5 text-[11px] opacity-75">Periode {formatMonthYear()}</p>
             </div>
 
@@ -125,7 +127,7 @@ export default function PayBillModal({ bill, wallets, onClose, onPaid, onCreateW
             </Field>
 
             {exceedsBalance && (
-              <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+              <p className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
                 Nominal melebihi saldo {selectedWallet.name}. Saldo dompet akan menjadi minus.
               </p>
             )}

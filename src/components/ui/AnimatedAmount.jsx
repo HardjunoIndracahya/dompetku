@@ -1,12 +1,12 @@
 import { useEffect } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion'
-import { formatRupiah } from '../../lib/format'
+import { formatRupiah } from '../../utils/format'
 
 export const HIDDEN_MASK = '••••••'
 
 /**
  * Smoothly rolls a numeric amount from its previous value to `value`
- * without triggering React re-renders on each frame.
+ * without triggering React re-renders on each frame. Always tabular-nums.
  */
 export function AnimatedAmount({
   value,
@@ -26,7 +26,7 @@ export function AnimatedAmount({
     return () => controls.stop()
   }, [mv, numeric])
 
-  return <motion.span className={className}>{display}</motion.span>
+  return <motion.span className={`tabular-nums ${className}`}>{display}</motion.span>
 }
 
 /**
@@ -42,7 +42,7 @@ export function PrivacyMask({ hidden, mask = HIDDEN_MASK, children, className = 
           animate={{ opacity: 1, filter: 'blur(0px)' }}
           exit={{ opacity: 0, filter: 'blur(6px)' }}
           transition={{ duration: 0.16, ease: 'easeOut' }}
-          className={`inline-block ${className}`}
+          className={`inline-block tabular-nums ${className}`}
         >
           {mask}
         </motion.span>
@@ -53,7 +53,7 @@ export function PrivacyMask({ hidden, mask = HIDDEN_MASK, children, className = 
           animate={{ opacity: 1, filter: 'blur(0px)' }}
           exit={{ opacity: 0, filter: 'blur(6px)' }}
           transition={{ duration: 0.16, ease: 'easeOut' }}
-          className={`inline-block ${className}`}
+          className={`inline-block tabular-nums ${className}`}
         >
           {children}
         </motion.span>

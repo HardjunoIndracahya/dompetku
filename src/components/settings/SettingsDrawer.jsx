@@ -17,7 +17,7 @@ function SpringSwitch({ checked, onToggle, label }) {
       aria-label={label}
       onClick={onToggle}
       className={`relative flex h-7 w-12 shrink-0 items-center rounded-full p-1 transition-colors ${
-        checked ? 'bg-emerald-500 justify-end' : 'bg-gray-200 justify-start dark:bg-slate-700'
+        checked ? 'bg-indigo-600 justify-end' : 'bg-zinc-200 justify-start dark:bg-zinc-700'
       }`}
     >
       <motion.span
@@ -55,27 +55,27 @@ export default function SettingsDrawer({
   return (
     <Modal open={open} onClose={onClose} title="Pengaturan & Profil">
       <div className="space-y-4">
-        <div className="flex items-center gap-3.5 rounded-2xl border border-gray-100 bg-gray-50 p-3.5 dark:border-slate-800 dark:bg-slate-800/70">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-brand-600 text-lg font-bold text-white uppercase dark:bg-emerald-700">
+        <div className="flex items-center gap-3.5 rounded-2xl border border-zinc-200/80 bg-zinc-100/70 p-3.5 dark:border-white/10 dark:bg-zinc-800/60">
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-bold text-white uppercase shadow-sm shadow-indigo-500/30">
             {name.charAt(0)}
           </div>
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-gray-900 dark:text-slate-100">{name}</p>
-            <p className="truncate text-xs text-gray-500 dark:text-slate-400">{user?.email}</p>
+            <p className="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">{name}</p>
+            <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{user?.email}</p>
           </div>
         </div>
 
-        <div className="divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900">
+        <div className="divide-y divide-zinc-200/60 overflow-hidden rounded-2xl border border-zinc-200/80 bg-white dark:divide-white/5 dark:border-white/10 dark:bg-zinc-950/60">
           {/* Dark Mode Toggle */}
           <div className="flex items-center justify-between gap-3 px-4 py-3.5">
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-amber-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-100 text-zinc-700 dark:bg-zinc-800 dark:text-amber-400">
                 {dark ? <Moon className="h-4 w-4" /> : <Sun className="h-4 w-4" />}
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">Mode Gelap</p>
-                <p className="text-xs text-gray-500 dark:text-slate-400">
-                  {dark ? 'Tampilan gelap aktif' : 'Tampilan terang aktif'}
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">Mode Gelap</p>
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
+                  {dark ? 'Tema Obsidian aktif' : 'Tema Terang aktif'}
                 </p>
               </div>
             </div>
@@ -91,17 +91,17 @@ export default function SettingsDrawer({
               onClose()
               onOpenPinSetup(pinEnabled ? 'disable' : 'enable')
             }}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/60"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-50 text-brand-700 dark:bg-emerald-950/70 dark:text-emerald-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400">
                 <Lock className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   Kunci PIN 4-Digit
                 </p>
-                <p className="text-xs text-gray-500 dark:text-slate-400">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   {pinEnabled ? 'Aktif — ketuk untuk menonaktifkan' : 'Nonaktif — ketuk untuk membuat PIN'}
                 </p>
               </div>
@@ -110,13 +110,13 @@ export default function SettingsDrawer({
               <span
                 className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                   pinEnabled
-                    ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-300'
-                    : 'bg-gray-100 text-gray-500 dark:bg-slate-800 dark:text-slate-400'
+                    ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400'
+                    : 'bg-zinc-200/70 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400'
                 }`}
               >
                 {pinEnabled ? 'Aktif' : 'Nonaktif'}
               </span>
-              <ChevronRight className="h-4 w-4 text-gray-400 dark:text-slate-500" />
+              <ChevronRight className="h-4 w-4 text-zinc-400 dark:text-zinc-500" />
             </div>
           </motion.button>
 
@@ -129,24 +129,24 @@ export default function SettingsDrawer({
               onClose()
               onOpenCategories()
             }}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/60"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-50 text-violet-600 dark:bg-violet-950/70 dark:text-violet-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-violet-500/10 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400">
                 <Tag className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   Kelola Kategori
                 </p>
-                <p className="text-xs text-gray-500 dark:text-slate-400">
+                <p className="text-xs text-zinc-500 dark:text-zinc-400">
                   {customCategories.length > 0
                     ? `${customCategories.length} kategori custom aktif`
                     : 'Tambah kategori dengan ikon & warna'}
                 </p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-gray-400 dark:text-slate-500" />
+            <ChevronRight className="h-4 w-4 text-zinc-400 dark:text-zinc-500" />
           </motion.button>
 
           {/* Monthly Budget Shortcut */}
@@ -158,22 +158,22 @@ export default function SettingsDrawer({
               onClose()
               onOpenBudget()
             }}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/60"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-50 text-amber-600 dark:bg-amber-950/60 dark:text-amber-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500/10 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400">
                 <SlidersHorizontal className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   Atur Anggaran Bulanan
                 </p>
-                <p className="text-xs text-gray-500 dark:text-slate-400">
+                <p className="text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                   {monthlyBudget > 0 ? `${formatRupiah(monthlyBudget)} / bulan` : 'Belum diatur'}
                 </p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-gray-400 dark:text-slate-500" />
+            <ChevronRight className="h-4 w-4 text-zinc-400 dark:text-zinc-500" />
           </motion.button>
 
           {/* Tagihan Rutin Shortcut */}
@@ -185,24 +185,24 @@ export default function SettingsDrawer({
               onClose()
               onOpenBills()
             }}
-            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-gray-50 dark:hover:bg-slate-800/60"
+            className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition-colors hover:bg-zinc-50 dark:hover:bg-white/[0.03]"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400">
+              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-sky-500/10 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400">
                 <Repeat className="h-4 w-4" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-900 dark:text-slate-100">
+                <p className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
                   Tagihan Rutin
                 </p>
-                <p className="text-xs text-gray-500 dark:text-slate-400">
+                <p className="text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                   {recurringBills.length > 0
                     ? `${recurringBills.length} tagihan terdaftar`
                     : 'Kelola tagihan & langganan bulanan'}
                 </p>
               </div>
             </div>
-            <ChevronRight className="h-4 w-4 text-gray-400 dark:text-slate-500" />
+            <ChevronRight className="h-4 w-4 text-zinc-400 dark:text-zinc-500" />
           </motion.button>
         </div>
 
@@ -210,7 +210,7 @@ export default function SettingsDrawer({
           type="button"
           variant="outline"
           onClick={handleLogout}
-          className="w-full border-red-200 text-red-500 hover:bg-red-50 dark:border-red-900/60 dark:bg-slate-900 dark:text-red-400 dark:hover:bg-red-950/40"
+          className="w-full border-rose-500/30 text-rose-600 hover:bg-rose-500/10 dark:border-rose-500/30 dark:bg-zinc-900/70 dark:text-rose-400 dark:hover:bg-rose-500/15"
         >
           <LogOut className="h-4 w-4" />
           Keluar akun

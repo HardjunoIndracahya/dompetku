@@ -3,12 +3,17 @@ import { motion } from 'framer-motion'
 import { SPRING_SNAPPY } from '../../lib/motion'
 
 const VARIANTS = {
-  primary: 'bg-brand-600 text-white hover:bg-brand-700 disabled:bg-brand-600/60 dark:bg-emerald-600 dark:hover:bg-emerald-500',
-  expense: 'bg-[#f2675a] text-white hover:bg-[#e05547] disabled:bg-[#f2675a]/60',
-  danger: 'bg-red-500 text-white hover:bg-red-600 disabled:bg-red-500/60',
+  primary:
+    'bg-indigo-600 text-white shadow-sm shadow-indigo-500/20 hover:bg-indigo-500 disabled:bg-indigo-600/50',
+  income:
+    'bg-teal-600 text-white shadow-sm shadow-teal-500/20 hover:bg-teal-500 disabled:bg-teal-600/50',
+  expense:
+    'bg-rose-600 text-white shadow-sm shadow-rose-500/20 hover:bg-rose-500 disabled:bg-rose-600/50',
+  danger:
+    'bg-rose-600 text-white shadow-sm shadow-rose-500/20 hover:bg-rose-500 disabled:bg-rose-600/50',
   outline:
-    'border border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700',
-  ghost: 'text-gray-600 hover:bg-gray-100 dark:text-slate-300 dark:hover:bg-slate-800',
+    'border border-zinc-200 bg-white text-zinc-700 hover:bg-zinc-50 dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:bg-zinc-800',
+  ghost: 'text-zinc-600 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-800',
 }
 
 export default function Button({
@@ -25,7 +30,7 @@ export default function Button({
       whileTap={isDisabled ? undefined : { scale: 0.96 }}
       transition={SPRING_SNAPPY}
       disabled={isDisabled}
-      className={`inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant]} ${className}`}
+      className={`inline-flex items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-semibold transition-colors disabled:cursor-not-allowed ${VARIANTS[variant] ?? VARIANTS.primary} ${className}`}
       {...props}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}

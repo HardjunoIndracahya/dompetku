@@ -85,31 +85,31 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
       >
         {mode === 'manage' && (
           <div className="mb-5">
-            <p className="mb-2 text-xs font-medium text-gray-600 dark:text-slate-300">Dompet kamu</p>
+            <p className="mb-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">Dompet kamu</p>
             {wallets.length === 0 ? (
-              <div className="rounded-2xl border border-gray-100 dark:border-slate-800">
+              <div className="rounded-2xl border border-zinc-200/80 dark:border-white/10">
                 <EmptyState icon={Wallet} title="Belum ada dompet" />
               </div>
             ) : (
-              <ul className="divide-y divide-gray-100 rounded-2xl border border-gray-100 dark:divide-slate-800 dark:border-slate-800">
+              <ul className="divide-y divide-zinc-200/60 rounded-2xl border border-zinc-200/80 dark:divide-white/5 dark:border-white/10">
                 {wallets.map((w) => {
                   const { icon: Icon, cls } = getWalletIcon(w.icon)
                   return (
                     <li key={w.id} className="flex items-center gap-3 px-3 py-2.5">
-                      <div className={`flex h-8 w-8 items-center justify-center rounded-lg ${cls}`}>
+                      <div className={`flex h-8 w-8 items-center justify-center rounded-xl ${cls}`}>
                         <Icon className="h-4 w-4" />
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-medium text-gray-800 dark:text-slate-100">
+                        <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-100">
                           {w.name}
                         </p>
-                        <p className="text-xs text-gray-500 dark:text-slate-400">
+                        <p className="text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                           {formatRupiah(w.balance)}
                         </p>
                       </div>
                       <button
                         onClick={() => setToDelete(w)}
-                        className="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-500 dark:text-slate-500 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                        className="rounded-xl p-2 text-zinc-400 hover:bg-rose-500/10 hover:text-rose-500 dark:text-zinc-500 dark:hover:text-rose-400"
                         aria-label={`Hapus ${w.name}`}
                       >
                         <Trash2 className="h-4 w-4" />
@@ -124,7 +124,7 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
 
         <form onSubmit={handleCreate} className="space-y-4">
           {mode === 'manage' && (
-            <p className="text-xs font-medium text-gray-600 dark:text-slate-300">Tambah dompet baru</p>
+            <p className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Tambah dompet baru</p>
           )}
           <Field label="Nama dompet">
             <TextInput
@@ -138,17 +138,17 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
             <AmountInput value={form.balance} onChange={(v) => setForm((f) => ({ ...f, balance: v }))} />
           </Field>
           <div>
-            <span className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-slate-300">Jenis</span>
+            <span className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">Jenis</span>
             <div className="grid grid-cols-4 gap-2">
               {WALLET_ICONS.map(({ value, label, icon: Icon, cls }) => (
                 <button
                   type="button"
                   key={value}
                   onClick={() => setForm((f) => ({ ...f, icon: value }))}
-                  className={`flex flex-col items-center gap-1 rounded-xl border py-2 text-[11px] font-medium transition ${
+                  className={`flex flex-col items-center gap-1 rounded-2xl border py-2 text-[11px] font-medium transition ${
                     form.icon === value
-                      ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
-                      : 'border-gray-200 text-gray-500 dark:border-slate-700 dark:text-slate-400'
+                      ? 'border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
+                      : 'border-zinc-200/80 text-zinc-500 dark:border-white/10 dark:text-zinc-400'
                   }`}
                 >
                   <span className={`flex h-7 w-7 items-center justify-center rounded-lg ${cls}`}>

@@ -28,17 +28,49 @@ import {
 } from 'lucide-react'
 
 export const DEFAULT_BADGE =
-  'bg-brand-50 text-brand-700 dark:bg-emerald-950/70 dark:text-emerald-400'
+  'bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400'
 
 export const CATEGORIES = [
-  { value: 'Makan & minum', icon: Utensils, badge: DEFAULT_BADGE },
-  { value: 'Transportasi', icon: Car, badge: DEFAULT_BADGE },
-  { value: 'Tagihan & pulsa', icon: Zap, badge: DEFAULT_BADGE },
-  { value: 'Hiburan', icon: Film, badge: DEFAULT_BADGE },
-  { value: 'Belanja', icon: ShoppingBag, badge: DEFAULT_BADGE },
-  { value: 'Dokumen & Administrasi', icon: Mail, badge: DEFAULT_BADGE },
-  { value: 'Gaji', icon: Briefcase, badge: DEFAULT_BADGE },
-  { value: 'Lainnya', icon: CircleEllipsis, badge: DEFAULT_BADGE },
+  {
+    value: 'Makan & minum',
+    icon: Utensils,
+    badge: 'bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400',
+  },
+  {
+    value: 'Transportasi',
+    icon: Car,
+    badge: 'bg-sky-500/10 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400',
+  },
+  {
+    value: 'Tagihan & pulsa',
+    icon: Zap,
+    badge: 'bg-amber-500/10 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
+  },
+  {
+    value: 'Hiburan',
+    icon: Film,
+    badge: 'bg-violet-500/10 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400',
+  },
+  {
+    value: 'Belanja',
+    icon: ShoppingBag,
+    badge: 'bg-pink-500/10 text-pink-600 dark:bg-pink-500/15 dark:text-pink-400',
+  },
+  {
+    value: 'Dokumen & Administrasi',
+    icon: Mail,
+    badge: 'bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400',
+  },
+  {
+    value: 'Gaji',
+    icon: Briefcase,
+    badge: 'bg-teal-500/10 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400',
+  },
+  {
+    value: 'Lainnya',
+    icon: CircleEllipsis,
+    badge: 'bg-zinc-500/10 text-zinc-600 dark:bg-zinc-500/20 dark:text-zinc-300',
+  },
 ]
 
 export const CATEGORY_NAMES = CATEGORIES.map((c) => c.value)
@@ -64,52 +96,52 @@ export const CUSTOM_CATEGORY_ICONS = [
 
 export const CUSTOM_CATEGORY_COLORS = [
   {
-    key: 'emerald',
-    label: 'Hijau',
-    dot: 'bg-emerald-500',
-    badge: 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-400',
-  },
-  {
-    key: 'sky',
-    label: 'Biru',
-    dot: 'bg-sky-500',
-    badge: 'bg-sky-50 text-sky-700 dark:bg-sky-950/70 dark:text-sky-400',
-  },
-  {
-    key: 'violet',
-    label: 'Ungu',
-    dot: 'bg-violet-500',
-    badge: 'bg-violet-50 text-violet-700 dark:bg-violet-950/70 dark:text-violet-400',
-  },
-  {
-    key: 'amber',
-    label: 'Kuning',
-    dot: 'bg-amber-500',
-    badge: 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-400',
-  },
-  {
-    key: 'rose',
-    label: 'Merah',
-    dot: 'bg-rose-500',
-    badge: 'bg-rose-50 text-rose-700 dark:bg-rose-950/70 dark:text-rose-400',
-  },
-  {
-    key: 'pink',
-    label: 'Pink',
-    dot: 'bg-pink-500',
-    badge: 'bg-pink-50 text-pink-700 dark:bg-pink-950/70 dark:text-pink-400',
+    key: 'indigo',
+    label: 'Indigo',
+    dot: 'bg-indigo-500',
+    badge: 'bg-indigo-500/10 text-indigo-600 dark:bg-indigo-500/15 dark:text-indigo-400',
   },
   {
     key: 'teal',
     label: 'Teal',
     dot: 'bg-teal-500',
-    badge: 'bg-teal-50 text-teal-700 dark:bg-teal-950/70 dark:text-teal-400',
+    badge: 'bg-teal-500/10 text-teal-600 dark:bg-teal-500/15 dark:text-teal-400',
   },
   {
-    key: 'indigo',
-    label: 'Indigo',
-    dot: 'bg-indigo-500',
-    badge: 'bg-indigo-50 text-indigo-700 dark:bg-indigo-950/70 dark:text-indigo-400',
+    key: 'sky',
+    label: 'Biru',
+    dot: 'bg-sky-500',
+    badge: 'bg-sky-500/10 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400',
+  },
+  {
+    key: 'violet',
+    label: 'Ungu',
+    dot: 'bg-violet-500',
+    badge: 'bg-violet-500/10 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400',
+  },
+  {
+    key: 'amber',
+    label: 'Amber',
+    dot: 'bg-amber-500',
+    badge: 'bg-amber-500/10 text-amber-600 dark:bg-amber-500/15 dark:text-amber-400',
+  },
+  {
+    key: 'rose',
+    label: 'Rose',
+    dot: 'bg-rose-500',
+    badge: 'bg-rose-500/10 text-rose-600 dark:bg-rose-500/15 dark:text-rose-400',
+  },
+  {
+    key: 'pink',
+    label: 'Pink',
+    dot: 'bg-pink-500',
+    badge: 'bg-pink-500/10 text-pink-600 dark:bg-pink-500/15 dark:text-pink-400',
+  },
+  {
+    key: 'cyan',
+    label: 'Cyan',
+    dot: 'bg-cyan-500',
+    badge: 'bg-cyan-500/10 text-cyan-600 dark:bg-cyan-500/15 dark:text-cyan-400',
   },
 ]
 
@@ -118,7 +150,9 @@ export function getCustomIconComponent(iconKey) {
 }
 
 export function getCustomColorBadge(colorKey) {
-  return CUSTOM_CATEGORY_COLORS.find((c) => c.key === colorKey)?.badge ?? DEFAULT_BADGE
+  // Backward compatibility if a user previously saved color: 'emerald' in user_metadata
+  const normalized = colorKey === 'emerald' ? 'teal' : colorKey
+  return CUSTOM_CATEGORY_COLORS.find((c) => c.key === normalized)?.badge ?? DEFAULT_BADGE
 }
 
 export function mergeCategories(customCategories = []) {
@@ -141,13 +175,13 @@ export function getCategoryMeta(category, customCategories = []) {
   if (category === 'Transfer') {
     return {
       icon: ArrowLeftRight,
-      badge: 'bg-sky-50 text-sky-600 dark:bg-sky-950/60 dark:text-sky-400',
+      badge: 'bg-sky-500/10 text-sky-600 dark:bg-sky-500/15 dark:text-sky-400',
     }
   }
   if (category === 'Utang & Piutang') {
     return {
       icon: Handshake,
-      badge: 'bg-violet-50 text-violet-700 dark:bg-violet-950/70 dark:text-violet-400',
+      badge: 'bg-violet-500/10 text-violet-600 dark:bg-violet-500/15 dark:text-violet-400',
     }
   }
   const foundCustom = (customCategories ?? []).find(

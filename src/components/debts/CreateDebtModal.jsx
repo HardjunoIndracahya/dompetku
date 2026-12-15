@@ -70,7 +70,7 @@ export default function CreateDebtModal({ open, onClose }) {
       title="Catat utang / piutang"
       footer={
         <Button
-          variant={isPiutang ? 'primary' : 'expense'}
+          variant={isPiutang ? 'income' : 'expense'}
           className="w-full"
           loading={saving}
           onClick={handleSubmit}
@@ -80,19 +80,19 @@ export default function CreateDebtModal({ open, onClose }) {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800">
+        <div className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-950/70">
           {[
-            { value: 'piutang', label: 'Piutang (Dipinjam)', active: 'bg-brand-600 text-white' },
-            { value: 'utang', label: 'Utang (Harus Bayar)', active: 'bg-[#f2675a] text-white' },
+            { value: 'piutang', label: 'Piutang (Dipinjam)', active: 'bg-teal-600 text-white' },
+            { value: 'utang', label: 'Utang (Harus Bayar)', active: 'bg-rose-600 text-white' },
           ].map((t) => (
             <button
               key={t.value}
               type="button"
               onClick={() => set('type', t.value)}
-              className={`rounded-lg py-2 text-xs font-semibold transition ${
+              className={`rounded-xl py-2 text-xs font-semibold transition ${
                 form.type === t.value
                   ? `${t.active} shadow-sm`
-                  : 'text-gray-500 dark:text-slate-400'
+                  : 'text-zinc-500 dark:text-zinc-400'
               }`}
             >
               {t.label}

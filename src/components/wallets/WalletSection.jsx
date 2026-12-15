@@ -9,7 +9,7 @@ import { SPRING_SNAPPY } from '../../lib/motion'
 export function SectionHeader({ title, action }) {
   return (
     <div className="mb-2.5 flex items-center justify-between px-4">
-      <h2 className="text-sm font-bold text-gray-900 dark:text-slate-100">{title}</h2>
+      <h2 className="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100">{title}</h2>
       {action}
     </div>
   )
@@ -36,7 +36,7 @@ export default function WalletSection({
                 whileTap={{ scale: 0.94 }}
                 transition={SPRING_SNAPPY}
                 onClick={onTransfer}
-                className="inline-flex items-center gap-1 rounded-lg bg-brand-50 px-2.5 py-1 text-[11px] font-semibold text-brand-700 transition-colors hover:bg-brand-100 dark:bg-emerald-950/70 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                className="inline-flex items-center gap-1 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-2.5 py-1 text-[11px] font-semibold text-indigo-600 transition-colors hover:bg-indigo-500/15 dark:text-indigo-400"
               >
                 <ArrowLeftRight className="h-3 w-3" />
                 Pindah Saldo
@@ -44,7 +44,7 @@ export default function WalletSection({
             )}
             <button
               onClick={onManage}
-              className="text-xs font-semibold text-brand-600 hover:underline dark:text-emerald-400"
+              className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
               Atur
             </button>
@@ -57,17 +57,17 @@ export default function WalletSection({
           {[0, 1, 2].map((i) => (
             <div
               key={i}
-              className="w-36 shrink-0 rounded-2xl border border-gray-100 bg-white p-3.5 dark:border-slate-800 dark:bg-slate-900"
+              className="w-44 shrink-0 rounded-2xl border border-zinc-200/80 bg-white/80 p-3.5 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
             >
               <Skeleton className="h-8 w-8" />
-              <Skeleton className="mt-3 h-3 w-16" />
-              <Skeleton className="mt-1.5 h-4 w-24" />
-              <Skeleton className="mt-2.5 h-3 w-20" />
+              <Skeleton className="mt-4 h-3 w-16" />
+              <Skeleton className="mt-1.5 h-5 w-28" />
+              <Skeleton className="mt-3 h-5 w-16 rounded-full" />
             </div>
           ))}
         </div>
       ) : wallets.length === 0 ? (
-        <div className="mx-4 rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+        <div className="mx-4 rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
           <EmptyState
             icon={Wallet}
             title="Belum ada dompet"
@@ -90,7 +90,7 @@ export default function WalletSection({
             whileTap={{ scale: 0.96 }}
             transition={SPRING_SNAPPY}
             onClick={onCreate}
-            className="flex w-24 shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-2xl border-2 border-dashed border-gray-200 text-xs font-semibold text-gray-500 transition-colors hover:border-brand-500 hover:text-brand-600 dark:border-slate-700 dark:text-slate-400 dark:hover:border-emerald-500 dark:hover:text-emerald-400"
+            className="flex w-28 shrink-0 snap-start flex-col items-center justify-center gap-1.5 rounded-2xl border border-dashed border-zinc-300 bg-white/40 text-xs font-semibold text-zinc-500 transition-colors hover:border-indigo-500 hover:text-indigo-600 dark:border-white/15 dark:bg-zinc-900/40 dark:text-zinc-400 dark:hover:border-indigo-400 dark:hover:text-indigo-400"
             aria-label="Tambah dompet"
           >
             <Plus className="h-5 w-5" />

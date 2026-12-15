@@ -65,7 +65,7 @@ export default function BudgetModal({ open, onClose }) {
               variant="ghost"
               disabled={saving}
               onClick={() => saveBudget(0)}
-              className="w-full py-2 text-xs text-red-500 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/50"
+              className="w-full py-2 text-xs text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
             >
               Nonaktifkan anggaran
             </Button>
@@ -74,9 +74,9 @@ export default function BudgetModal({ open, onClose }) {
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4">
-        <p className="text-xs leading-relaxed text-gray-500 dark:text-slate-400">
+        <p className="text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
           Tetapkan batas pengeluaran bulanan agar DompetKu dapat menghitung{' '}
-          <strong className="text-gray-800 dark:text-slate-200">Sisa Aman Harian</strong> dan skor
+          <strong className="text-zinc-900 dark:text-zinc-100">Sisa Aman Harian</strong> dan skor
           kesehatan keuanganmu.
         </p>
 
@@ -85,7 +85,7 @@ export default function BudgetModal({ open, onClose }) {
         </Field>
 
         <div>
-          <span className="mb-1.5 block text-[11px] font-medium text-gray-400 dark:text-slate-500">
+          <span className="mb-1.5 block text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
             Pilihan cepat:
           </span>
           <div className="grid grid-cols-3 gap-2">
@@ -96,7 +96,7 @@ export default function BudgetModal({ open, onClose }) {
                 whileTap={{ scale: 0.95 }}
                 transition={SPRING_SNAPPY}
                 onClick={() => setAmount(String(p))}
-                className="rounded-xl border border-gray-200 bg-gray-50 py-2 text-xs font-semibold text-gray-700 transition-colors hover:border-brand-500 hover:bg-brand-50 hover:text-brand-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:border-emerald-500 dark:hover:bg-emerald-950/50"
+                className="rounded-2xl border border-zinc-200/80 bg-zinc-100/80 py-2 text-xs font-semibold text-zinc-700 tabular-nums transition-colors hover:border-indigo-500 hover:bg-indigo-500/10 hover:text-indigo-600 dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-200 dark:hover:text-indigo-400"
               >
                 {formatRupiah(p)}
               </motion.button>

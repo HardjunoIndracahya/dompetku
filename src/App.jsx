@@ -26,23 +26,23 @@ export default function App() {
 
   if (loading) {
     content = (
-      <div className="mx-auto min-h-screen max-w-md overflow-x-hidden bg-gray-50 dark:bg-slate-950">
-        <div className="rounded-b-[2rem] bg-brand-600 px-5 pt-6 pb-20 dark:bg-emerald-900">
-          <div className="flex items-center justify-between">
-            <Skeleton className="h-6 w-24 !bg-white/20 !bg-none" />
-            <Skeleton className="h-9 w-9 rounded-full !bg-white/20 !bg-none" />
+      <div className="mx-auto min-h-screen max-w-md overflow-x-hidden bg-[#F4F4F5] px-4 pt-6 dark:bg-[#09090B]">
+        <div className="flex items-center justify-between pb-4">
+          <div className="space-y-1.5">
+            <Skeleton className="h-5 w-32" />
+            <Skeleton className="h-3 w-40" />
           </div>
-          <Skeleton className="mt-6 h-3 w-32 !bg-white/20 !bg-none" />
-          <Skeleton className="mt-2 h-7 w-44 !bg-white/20 !bg-none" />
+          <Skeleton className="h-10 w-10 rounded-full" />
         </div>
-        <div className="relative z-10 mx-4 -mt-14 space-y-4 rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/70 dark:border dark:border-slate-800 dark:bg-slate-900 dark:shadow-none">
-          <Skeleton className="h-3 w-20" />
-          <Skeleton className="h-9 w-48" />
-          <div className="grid grid-cols-3 gap-2">
-            <Skeleton className="h-14 rounded-xl" />
-            <Skeleton className="h-14 rounded-xl" />
-            <Skeleton className="h-14 rounded-xl" />
-          </div>
+        <div className="space-y-3 rounded-3xl border border-white/10 bg-zinc-900 p-5">
+          <Skeleton className="h-3 w-20 !bg-white/10" />
+          <Skeleton className="h-9 w-48 !bg-white/10" />
+          <Skeleton className="mt-4 h-3 w-full !bg-white/10" />
+        </div>
+        <div className="mt-3 grid grid-cols-3 gap-2.5">
+          <Skeleton className="h-16 rounded-2xl" />
+          <Skeleton className="h-16 rounded-2xl" />
+          <Skeleton className="h-16 rounded-2xl" />
         </div>
       </div>
     )

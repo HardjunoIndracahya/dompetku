@@ -46,7 +46,7 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
   }, [debts, filter])
 
   async function handleDelete() {
-    if (!toDelete) return
+    if (!toDelete || deleting) return
     setDeleting(true)
     try {
       const next = debts.filter((d) => d.id !== toDelete.id)
@@ -66,45 +66,41 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
       <motion.section
         whileHover={{ y: -2 }}
         transition={SPRING_SNAPPY}
-        className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/70 dark:border dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
+        className="mx-4 mt-2 rounded-3xl border border-zinc-200/80 bg-white/80 p-4 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
       >
-        <p className="text-xs font-medium text-gray-500 dark:text-slate-400">Ringkasan belum lunas</p>
+        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Ringkasan belum lunas</p>
         <div className="mt-3 grid grid-cols-2 gap-2.5">
-          <div className="rounded-2xl bg-emerald-50/80 px-3.5 py-3 dark:bg-emerald-950/50">
-            <p className="text-[11px] font-medium text-emerald-700 dark:text-emerald-300">
-              Total Piutang
-            </p>
-            <p className="mt-0.5 truncate text-base font-extrabold text-emerald-800 dark:text-emerald-200">
+          <div className="rounded-2xl border border-teal-500/20 bg-teal-500/10 px-3.5 py-3">
+            <p className="text-[11px] font-semibold text-teal-600 dark:text-teal-400">Total Piutang</p>
+            <p className="mt-0.5 truncate text-base font-extrabold text-zinc-900 tabular-nums dark:text-zinc-100">
               <PrivacyMask hidden={hidden}>
                 <AnimatedAmount value={totals.piutang} formatter={formatCompact} />
               </PrivacyMask>
             </p>
-            <p className="mt-0.5 text-[10px] text-emerald-700/80 dark:text-emerald-300/70">
-              Dipinjam teman
-            </p>
+            <p className="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400">Dipinjam teman</p>
           </div>
-          <div className="rounded-2xl bg-red-50/80 px-3.5 py-3 dark:bg-red-950/40">
-            <p className="text-[11px] font-medium text-red-600 dark:text-red-300">Total Utang</p>
-            <p className="mt-0.5 truncate text-base font-extrabold text-red-600 dark:text-red-200">
+          <div className="rounded-2xl border border-rose-500/20 bg-rose-500/10 px-3.5 py-3">
+            <p className="text-[11px] font-semibold text-rose-600 dark:text-rose-400">Total Utang</p>
+            <p className="mt-0.5 truncate text-base font-extrabold text-zinc-900 tabular-nums dark:text-zinc-100">
               <PrivacyMask hidden={hidden}>
                 <AnimatedAmount value={totals.utang} formatter={formatCompact} />
               </PrivacyMask>
             </p>
-            <p className="mt-0.5 text-[10px] text-red-600/80 dark:text-red-300/70">Harus dibayar</p>
+            <p className="mt-0.5 text-[10px] text-zinc-500 dark:text-zinc-400">Harus dibayar</p>
           </div>
         </div>
       </motion.section>
 
-      <div className="mx-4 mt-4 grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800">
+      <div className="mx-4 mt-4 grid grid-cols-3 gap-1 rounded-2xl border border-zinc-200/80 bg-white/70 p-1 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
         {FILTERS.map((f) => (
           <button
             key={f.value}
             type="button"
             onClick={() => setFilter(f.value)}
-            className={`rounded-lg py-1.5 text-xs font-semibold transition ${
+            className={`rounded-xl py-1.5 text-xs font-semibold transition ${
               filter === f.value
-                ? 'bg-white text-brand-700 shadow-xs dark:bg-slate-900 dark:text-emerald-300'
-                : 'text-gray-500 dark:text-slate-400'
+                ? 'bg-indigo-600 text-white shadow-xs'
+                : 'text-zinc-500 dark:text-zinc-400'
             }`}
           >
             {f.label}
@@ -114,7 +110,7 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
 
       <section className="mx-4 mt-4">
         {visibleDebts.length === 0 ? (
-          <div className="rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
             <EmptyState
               icon={Handshake}
               title={
@@ -149,39 +145,39 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
                     initial="hidden"
                     animate="visible"
                     exit={{ opacity: 0, height: 0, overflow: 'hidden', transition: { duration: 0.2 } }}
-                    className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm dark:border-slate-800 dark:bg-slate-900"
+                    className="rounded-3xl border border-zinc-200/80 bg-white/80 p-4 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <h3 className="truncate text-sm font-bold text-gray-900 dark:text-slate-100">
+                          <h3 className="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">
                             {debt.personName}
                           </h3>
                           <span
                             className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
                               isPiutang
-                                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300'
-                                : 'bg-red-50 text-red-600 dark:bg-red-950/70 dark:text-red-300'
+                                ? 'bg-teal-500/15 text-teal-600 dark:text-teal-400'
+                                : 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
                             }`}
                           >
                             {isPiutang ? 'Piutang' : 'Utang'}
                           </span>
                           {debt.isPaid && (
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-gray-100 px-2 py-0.5 text-[10px] font-bold text-gray-600 dark:bg-slate-800 dark:text-slate-300">
-                              <CheckCircle2 className="h-3 w-3 text-emerald-500" />
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-zinc-200/70 px-2 py-0.5 text-[10px] font-bold text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300">
+                              <CheckCircle2 className="h-3 w-3 text-teal-500" />
                               Lunas
                             </span>
                           )}
                         </div>
                         {debt.note && (
-                          <p className="mt-1 text-xs text-gray-500 dark:text-slate-400">{debt.note}</p>
+                          <p className="mt-1 text-xs text-zinc-500 dark:text-zinc-400">{debt.note}</p>
                         )}
                         {debt.dueDate && (
                           <p
-                            className={`mt-1 inline-flex items-center gap-1 text-[11px] font-medium ${
+                            className={`mt-1 inline-flex items-center gap-1 text-[11px] font-medium tabular-nums ${
                               isOverdue
                                 ? 'text-amber-600 dark:text-amber-400'
-                                : 'text-gray-400 dark:text-slate-500'
+                                : 'text-zinc-400 dark:text-zinc-500'
                             }`}
                           >
                             <Calendar className="h-3 w-3" />
@@ -193,12 +189,12 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
 
                       <div className="flex items-start gap-1">
                         <p
-                          className={`text-sm font-extrabold whitespace-nowrap ${
+                          className={`text-sm font-extrabold whitespace-nowrap tabular-nums ${
                             debt.isPaid
-                              ? 'text-gray-400 line-through dark:text-slate-500'
+                              ? 'text-zinc-400 line-through dark:text-zinc-500'
                               : isPiutang
-                                ? 'text-brand-600 dark:text-emerald-400'
-                                : 'text-red-500 dark:text-red-400'
+                                ? 'text-teal-600 dark:text-teal-400'
+                                : 'text-rose-600 dark:text-rose-400'
                           }`}
                         >
                           <PrivacyMask hidden={hidden}>{formatRupiah(debt.amount)}</PrivacyMask>
@@ -208,7 +204,7 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
                           whileTap={{ scale: 0.88 }}
                           transition={SPRING_SNAPPY}
                           onClick={() => setToDelete(debt)}
-                          className="-mr-1 rounded-lg p-1 text-gray-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-slate-600 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                          className="-mr-1 rounded-xl p-1 text-zinc-300 transition-colors hover:bg-rose-500/10 hover:text-rose-500 dark:text-zinc-600 dark:hover:text-rose-400"
                           aria-label={`Hapus catatan ${debt.personName}`}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -222,7 +218,7 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
                         whileTap={{ scale: 0.96 }}
                         transition={SPRING_SNAPPY}
                         onClick={() => onSettleDebt(debt)}
-                        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-50 py-2.5 text-xs font-bold text-brand-700 transition-colors hover:bg-brand-100 dark:bg-emerald-950/70 dark:text-emerald-300 dark:hover:bg-emerald-900/60"
+                        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-indigo-500/10 py-2.5 text-xs font-bold text-indigo-600 transition-colors hover:bg-indigo-500/20 dark:bg-indigo-500/15 dark:text-indigo-400"
                       >
                         <CheckCircle2 className="h-4 w-4" />
                         Tandai Lunas

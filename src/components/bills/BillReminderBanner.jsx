@@ -30,19 +30,19 @@ export default function BillReminderBanner({ bills, hidden, onPayBill, onOpenBil
         transition={SPRING_SNAPPY}
         onClick={onOpenBills}
         onKeyDown={(e) => (e.key === 'Enter' || e.key === ' ') && onOpenBills()}
-        className="flex cursor-pointer items-center gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 p-3.5 shadow-sm dark:border-amber-900/70 dark:bg-amber-950/40"
+        className="flex cursor-pointer items-center gap-3 rounded-3xl border border-amber-500/30 bg-amber-500/10 p-3.5 backdrop-blur-xl"
       >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-xs">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-amber-500 text-zinc-950 shadow-xs">
           <BellRing className="h-5 w-5" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-xs font-bold text-amber-950 dark:text-amber-100">
+          <p className="truncate text-xs font-bold text-zinc-900 dark:text-amber-100">
             Tagihan {first.bill.name}
             {extraCount > 0 ? ` (+${extraCount} lainnya)` : ''}
           </p>
-          <p className="mt-0.5 text-[11px] text-amber-800 dark:text-amber-300">
+          <p className="mt-0.5 text-[11px] text-amber-700 dark:text-amber-300">
             {first.info.dueLabel} ·{' '}
-            <strong className="font-bold">
+            <strong className="font-bold tabular-nums">
               <PrivacyMask hidden={hidden}>{formatRupiah(first.bill.amount)}</PrivacyMask>
             </strong>
           </p>
@@ -55,7 +55,7 @@ export default function BillReminderBanner({ bills, hidden, onPayBill, onOpenBil
             e.stopPropagation()
             onPayBill(first.bill)
           }}
-          className="shrink-0 rounded-xl bg-amber-500 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-amber-600"
+          className="shrink-0 rounded-full bg-amber-500 px-3.5 py-1.5 text-xs font-bold text-zinc-950 transition-colors hover:bg-amber-400"
         >
           Bayar
         </motion.button>

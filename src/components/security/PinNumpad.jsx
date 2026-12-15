@@ -56,10 +56,10 @@ export default function PinNumpad({
               transition={SPRING_SNAPPY}
               className={`h-4 w-4 rounded-full border-2 transition-colors ${
                 error
-                  ? 'border-red-500 bg-red-500'
+                  ? 'border-rose-500 bg-rose-500'
                   : filled
-                    ? 'border-brand-600 bg-brand-600 dark:border-emerald-400 dark:bg-emerald-400'
-                    : 'border-gray-300 bg-transparent dark:border-slate-600'
+                    ? 'border-indigo-500 bg-indigo-500 shadow-sm shadow-indigo-500/40'
+                    : 'border-zinc-300 bg-transparent dark:border-zinc-700'
               }`}
             />
           )
@@ -67,7 +67,7 @@ export default function PinNumpad({
       </motion.div>
 
       <div className="mt-1 h-5 text-center">
-        {error && <p className="text-xs font-medium text-red-500 dark:text-red-400">{error}</p>}
+        {error && <p className="text-xs font-medium text-rose-500 dark:text-rose-400">{error}</p>}
       </div>
 
       <div className="mt-4 grid w-full max-w-[260px] grid-cols-3 gap-3">
@@ -79,7 +79,7 @@ export default function PinNumpad({
             whileTap={{ scale: 0.9 }}
             transition={SPRING_SNAPPY}
             onClick={() => pressDigit(digit)}
-            className="flex h-14 items-center justify-center rounded-2xl border border-gray-100 bg-gray-50 text-xl font-bold text-gray-900 shadow-xs transition-colors hover:bg-gray-100 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-100 dark:hover:bg-slate-800"
+            className="flex h-14 items-center justify-center rounded-2xl border border-zinc-200/80 bg-zinc-100/80 text-xl font-bold text-zinc-900 tabular-nums transition-colors hover:border-indigo-500/40 hover:bg-indigo-500/10 disabled:opacity-50 dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-100 dark:hover:bg-indigo-500/15"
           >
             {digit}
           </motion.button>
@@ -93,7 +93,7 @@ export default function PinNumpad({
           whileTap={{ scale: 0.9 }}
           transition={SPRING_SNAPPY}
           onClick={() => pressDigit('0')}
-          className="flex h-14 items-center justify-center rounded-2xl border border-gray-100 bg-gray-50 text-xl font-bold text-gray-900 shadow-xs transition-colors hover:bg-gray-100 disabled:opacity-50 dark:border-slate-800 dark:bg-slate-800/90 dark:text-slate-100 dark:hover:bg-slate-800"
+          className="flex h-14 items-center justify-center rounded-2xl border border-zinc-200/80 bg-zinc-100/80 text-xl font-bold text-zinc-900 tabular-nums transition-colors hover:border-indigo-500/40 hover:bg-indigo-500/10 disabled:opacity-50 dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-100 dark:hover:bg-indigo-500/15"
         >
           0
         </motion.button>
@@ -105,7 +105,7 @@ export default function PinNumpad({
           transition={SPRING_SNAPPY}
           onClick={pressBackspace}
           aria-label="Hapus digit"
-          className="flex h-14 items-center justify-center rounded-2xl text-gray-500 transition-colors hover:bg-gray-100 disabled:opacity-30 dark:text-slate-400 dark:hover:bg-slate-800"
+          className="flex h-14 items-center justify-center rounded-2xl text-zinc-500 transition-colors hover:bg-zinc-200/70 disabled:opacity-30 dark:text-zinc-400 dark:hover:bg-zinc-800"
         >
           <Delete className="h-5 w-5" />
         </motion.button>

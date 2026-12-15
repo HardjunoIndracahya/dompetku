@@ -266,14 +266,14 @@ export default function TransactionModal({
                 variant="outline"
                 disabled={busy}
                 onClick={() => setConfirmDelete(true)}
-                className="border-red-200 text-red-500 hover:bg-red-50 dark:border-red-900/60 dark:text-red-400 dark:hover:bg-red-950/50"
+                className="border-rose-500/30 text-rose-600 hover:bg-rose-500/10 dark:text-rose-400"
                 aria-label="Hapus transaksi"
               >
                 <Trash2 className="h-4 w-4" />
                 Hapus
               </Button>
               <Button
-                variant={isExpense ? 'expense' : 'primary'}
+                variant={isExpense ? 'expense' : 'income'}
                 className="flex-1"
                 loading={saving}
                 onClick={handleSubmit}
@@ -283,7 +283,7 @@ export default function TransactionModal({
             </div>
           ) : (
             <Button
-              variant={isExpense ? 'expense' : 'primary'}
+              variant={isExpense ? 'expense' : 'income'}
               className="w-full"
               loading={saving}
               onClick={handleSubmit}
@@ -303,11 +303,11 @@ export default function TransactionModal({
         ) : (
           <div className="space-y-4">
             {!isEdit && (
-              <div className="grid grid-cols-3 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800">
+              <div className="grid grid-cols-3 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-950/70">
                 {[
                   { value: 'manual', label: 'Manual' },
-                  { value: 'ai', label: 'Ketik AI', icon: Sparkles, iconCls: 'text-violet-500' },
-                  { value: 'scan', label: 'Scan Struk', icon: Camera, iconCls: 'text-emerald-500' },
+                  { value: 'ai', label: 'Ketik AI', icon: Sparkles },
+                  { value: 'scan', label: 'Scan Struk', icon: Camera },
                 ].map((m) => {
                   const active = entryMode === m.value
                   const Icon = m.icon
@@ -317,20 +317,22 @@ export default function TransactionModal({
                       type="button"
                       disabled={busy}
                       onClick={() => setEntryMode(m.value)}
-                      className={`relative flex items-center justify-center gap-1 rounded-lg py-2 text-[11px] font-semibold transition-colors ${
-                        active
-                          ? 'text-brand-700 dark:text-emerald-300'
-                          : 'text-gray-500 dark:text-slate-400'
+                      className={`relative flex items-center justify-center gap-1 rounded-xl py-2 text-[11px] font-semibold transition-colors ${
+                        active ? 'text-white' : 'text-zinc-500 dark:text-zinc-400'
                       }`}
                     >
                       {active && (
                         <motion.span
                           layoutId="txEntryModePill"
                           transition={SPRING_SNAPPY}
-                          className="absolute inset-0 rounded-lg bg-white shadow-xs dark:bg-slate-900"
+                          className="absolute inset-0 rounded-xl bg-indigo-600 shadow-xs"
                         />
                       )}
-                      {Icon && <Icon className={`relative z-10 h-3.5 w-3.5 ${m.iconCls}`} />}
+                      {Icon && (
+                        <Icon
+                          className={`relative z-10 h-3.5 w-3.5 ${active ? 'text-white' : 'text-indigo-500 dark:text-indigo-400'}`}
+                        />
+                      )}
                       <span className="relative z-10">{m.label}</span>
                     </button>
                   )
@@ -349,7 +351,7 @@ export default function TransactionModal({
                   onSubmit={handleAiParse}
                   className="space-y-4"
                 >
-                  <div className="rounded-2xl border border-violet-100 bg-violet-50/70 p-3.5 text-xs leading-relaxed text-violet-900 dark:border-violet-900/50 dark:bg-violet-950/40 dark:text-violet-200">
+                  <div className="rounded-2xl border border-indigo-500/20 bg-indigo-500/10 p-3.5 text-xs leading-relaxed text-indigo-700 dark:text-indigo-300">
                     Ketik transaksi seperti ngobrol biasa. AI otomatis mendeteksi nominal, kategori,
                     tipe, dan dompetnya.
                   </div>
@@ -362,12 +364,12 @@ export default function TransactionModal({
                       placeholder="Contoh: Makan ayam geprek 18rb pakai BCA"
                       value={aiText}
                       onChange={(e) => setAiText(e.target.value)}
-                      className="w-full resize-none rounded-xl border border-gray-200 bg-white px-3.5 py-3 text-sm text-gray-900 outline-none transition placeholder:text-gray-400 focus:border-violet-500 focus:ring-2 focus:ring-violet-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100 dark:placeholder:text-slate-500 dark:focus:ring-violet-900/50"
+                      className="w-full resize-none rounded-2xl border border-zinc-200/90 bg-white px-3.5 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-zinc-950/70 dark:text-zinc-100 dark:placeholder:text-zinc-500"
                     />
                   </Field>
 
                   <div>
-                    <p className="mb-1.5 text-[11px] font-medium text-gray-400 dark:text-slate-500">
+                    <p className="mb-1.5 text-[11px] font-medium text-zinc-400 dark:text-zinc-500">
                       Contoh cepat:
                     </p>
                     <div className="flex flex-wrap gap-1.5">
@@ -379,7 +381,7 @@ export default function TransactionModal({
                           transition={SPRING_SNAPPY}
                           disabled={parsing}
                           onClick={() => setAiText(ex)}
-                          className="rounded-lg border border-gray-200 bg-gray-50 px-2.5 py-1.5 text-[11px] font-medium text-gray-600 transition-colors hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:border-violet-700"
+                          className="rounded-xl border border-zinc-200/80 bg-zinc-100/80 px-2.5 py-1.5 text-[11px] font-medium text-zinc-600 transition-colors hover:border-indigo-500/40 hover:bg-indigo-500/10 hover:text-indigo-600 dark:border-white/10 dark:bg-zinc-800/70 dark:text-zinc-300 dark:hover:text-indigo-400"
                         >
                           {ex}
                         </motion.button>
@@ -387,11 +389,7 @@ export default function TransactionModal({
                     </div>
                   </div>
 
-                  <Button
-                    type="submit"
-                    loading={parsing}
-                    className="w-full !bg-violet-600 hover:!bg-violet-700"
-                  >
+                  <Button type="submit" loading={parsing} className="w-full">
                     <Sparkles className="h-4 w-4" />
                     {parsing ? 'Menganalisis...' : 'Analisis dengan AI'}
                   </Button>
@@ -405,7 +403,7 @@ export default function TransactionModal({
                   transition={{ duration: 0.18 }}
                   className="space-y-4"
                 >
-                  <div className="rounded-2xl border border-emerald-100 bg-emerald-50/70 p-3.5 text-xs leading-relaxed text-emerald-900 dark:border-emerald-900/50 dark:bg-emerald-950/40 dark:text-emerald-200">
+                  <div className="rounded-2xl border border-indigo-500/20 bg-indigo-500/10 p-3.5 text-xs leading-relaxed text-indigo-700 dark:text-indigo-300">
                     Foto atau unggah struk belanjamu. Gambar dikompres otomatis di perangkatmu lalu
                     dipindai Gemini Vision untuk mengisi nominal, toko, kategori, dan tanggal.
                   </div>
@@ -427,7 +425,7 @@ export default function TransactionModal({
                   />
 
                   {scanning ? (
-                    <div className="relative overflow-hidden rounded-2xl border border-emerald-200 bg-slate-900 dark:border-emerald-800">
+                    <div className="relative overflow-hidden rounded-2xl border border-indigo-500/30 bg-zinc-950">
                       {scanPreview ? (
                         <img
                           src={scanPreview}
@@ -435,17 +433,17 @@ export default function TransactionModal({
                           className="mx-auto max-h-60 w-full object-contain opacity-65"
                         />
                       ) : (
-                        <div className="h-52 w-full bg-slate-800" />
+                        <div className="h-52 w-full bg-zinc-900" />
                       )}
                       <motion.div
                         initial={{ top: '0%' }}
                         animate={{ top: ['0%', '92%', '0%'] }}
                         transition={{ duration: 1.8, repeat: Infinity, ease: 'easeInOut' }}
-                        className="pointer-events-none absolute inset-x-0 h-1 bg-emerald-400 shadow-[0_0_18px_4px_rgba(52,211,153,0.9)]"
+                        className="pointer-events-none absolute inset-x-0 h-1 bg-indigo-400 shadow-[0_0_18px_4px_rgba(99,102,241,0.9)]"
                       />
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 to-transparent px-4 py-3 text-center">
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent px-4 py-3 text-center">
                         <p className="inline-flex items-center gap-2 text-xs font-bold text-white">
-                          <Sparkles className="h-3.5 w-3.5 animate-pulse text-emerald-400" />
+                          <Sparkles className="h-3.5 w-3.5 animate-pulse text-indigo-400" />
                           Memindai struk dengan AI...
                         </p>
                       </div>
@@ -458,16 +456,16 @@ export default function TransactionModal({
                         whileHover={{ y: -2 }}
                         transition={SPRING_SNAPPY}
                         onClick={() => cameraInputRef.current?.click()}
-                        className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-emerald-200 bg-emerald-50/50 px-4 py-7 text-center transition-colors hover:border-emerald-500 hover:bg-emerald-50 dark:border-emerald-900 dark:bg-emerald-950/30 dark:hover:border-emerald-600"
+                        className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-indigo-500/40 bg-indigo-500/10 px-4 py-7 text-center transition-colors hover:border-indigo-500 hover:bg-indigo-500/15"
                       >
-                        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-sm">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-sm shadow-indigo-500/30">
                           <Camera className="h-5 w-5" />
                         </span>
                         <div>
-                          <p className="text-xs font-bold text-gray-900 dark:text-slate-100">
+                          <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                             Ambil Foto
                           </p>
-                          <p className="mt-0.5 text-[11px] text-gray-500 dark:text-slate-400">
+                          <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                             Buka kamera HP
                           </p>
                         </div>
@@ -479,16 +477,16 @@ export default function TransactionModal({
                         whileHover={{ y: -2 }}
                         transition={SPRING_SNAPPY}
                         onClick={() => galleryInputRef.current?.click()}
-                        className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-gray-200 bg-gray-50/80 px-4 py-7 text-center transition-colors hover:border-brand-500 hover:bg-brand-50/50 dark:border-slate-700 dark:bg-slate-800/50 dark:hover:border-emerald-600"
+                        className="flex flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-zinc-300 bg-zinc-100/70 px-4 py-7 text-center transition-colors hover:border-indigo-500/50 hover:bg-indigo-500/10 dark:border-white/15 dark:bg-zinc-800/50"
                       >
-                        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-xs dark:bg-slate-800 dark:text-emerald-400">
+                        <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-indigo-600 shadow-xs dark:bg-zinc-800 dark:text-indigo-400">
                           <ImageIcon className="h-5 w-5" />
                         </span>
                         <div>
-                          <p className="text-xs font-bold text-gray-900 dark:text-slate-100">
+                          <p className="text-xs font-bold text-zinc-900 dark:text-zinc-100">
                             Pilih Galeri
                           </p>
-                          <p className="mt-0.5 text-[11px] text-gray-500 dark:text-slate-400">
+                          <p className="mt-0.5 text-[11px] text-zinc-500 dark:text-zinc-400">
                             Unggah foto struk
                           </p>
                         </div>
@@ -507,25 +505,25 @@ export default function TransactionModal({
                   className="space-y-4"
                 >
                   {aiFilledBanner && (
-                    <div className="flex items-center gap-2 rounded-xl bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <div className="flex items-center gap-2 rounded-2xl border border-teal-500/20 bg-teal-500/10 px-3 py-2 text-xs font-medium text-teal-700 dark:text-teal-300">
                       <CheckCircle2 className="h-4 w-4 shrink-0" />
                       <span>{aiFilledBanner}</span>
                     </div>
                   )}
 
-                  <div className="grid grid-cols-2 gap-1 rounded-xl bg-gray-100 p-1 dark:bg-slate-800">
+                  <div className="grid grid-cols-2 gap-1 rounded-2xl bg-zinc-100 p-1 dark:bg-zinc-950/70">
                     {[
-                      { value: 'expense', label: 'Keluar', active: 'bg-[#f2675a] text-white' },
-                      { value: 'income', label: 'Masuk', active: 'bg-brand-600 text-white' },
+                      { value: 'expense', label: 'Keluar', active: 'bg-rose-600 text-white' },
+                      { value: 'income', label: 'Masuk', active: 'bg-teal-600 text-white' },
                     ].map((t) => (
                       <button
                         key={t.value}
                         type="button"
                         onClick={() => switchType(t.value)}
-                        className={`rounded-lg py-2 text-sm font-semibold transition ${
+                        className={`rounded-xl py-2 text-sm font-semibold transition ${
                           form.type === t.value
                             ? `${t.active} shadow-sm`
-                            : 'text-gray-500 dark:text-slate-400'
+                            : 'text-zinc-500 dark:text-zinc-400'
                         }`}
                       >
                         {t.label}
@@ -556,7 +554,7 @@ export default function TransactionModal({
                   </Field>
 
                   <div>
-                    <span className="mb-1.5 block text-xs font-medium text-gray-600 dark:text-slate-300">
+                    <span className="mb-1.5 block text-xs font-medium text-zinc-600 dark:text-zinc-400">
                       Kategori
                     </span>
                     <div className="grid grid-cols-4 gap-2">
@@ -564,10 +562,10 @@ export default function TransactionModal({
                         <button
                           type="button"
                           onClick={() => set('category', TRANSFER_CATEGORY)}
-                          className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center text-[10px] leading-tight font-medium transition ${
+                          className={`flex flex-col items-center gap-1 rounded-2xl border px-1 py-2 text-center text-[10px] leading-tight font-medium transition ${
                             form.category === TRANSFER_CATEGORY
-                              ? 'border-sky-500 bg-sky-50 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300'
-                              : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
+                              ? 'border-sky-500 bg-sky-500/15 text-sky-600 dark:text-sky-400'
+                              : 'border-zinc-200/80 text-zinc-500 hover:bg-zinc-100 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-zinc-800'
                           }`}
                         >
                           <ArrowLeftRight className="h-4 w-4" />
@@ -578,10 +576,10 @@ export default function TransactionModal({
                         <button
                           type="button"
                           onClick={() => set('category', 'Utang & Piutang')}
-                          className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center text-[10px] leading-tight font-medium transition ${
+                          className={`flex flex-col items-center gap-1 rounded-2xl border px-1 py-2 text-center text-[10px] leading-tight font-medium transition ${
                             form.category === 'Utang & Piutang'
-                              ? 'border-violet-500 bg-violet-50 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300'
-                              : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
+                              ? 'border-violet-500 bg-violet-500/15 text-violet-600 dark:text-violet-400'
+                              : 'border-zinc-200/80 text-zinc-500 hover:bg-zinc-100 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-zinc-800'
                           }`}
                         >
                           <Handshake className="h-4 w-4" />
@@ -592,7 +590,7 @@ export default function TransactionModal({
                         <button
                           type="button"
                           onClick={() => set('category', form.category)}
-                          className="flex flex-col items-center gap-1 rounded-xl border border-brand-500 bg-brand-50 px-1 py-2 text-center text-[10px] leading-tight font-medium text-brand-700 transition dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300"
+                          className="flex flex-col items-center gap-1 rounded-2xl border border-indigo-500 bg-indigo-500/15 px-1 py-2 text-center text-[10px] leading-tight font-medium text-indigo-600 transition dark:text-indigo-400"
                         >
                           <Tag className="h-4 w-4" />
                           <span className="line-clamp-2 break-words">{form.category}</span>
@@ -605,10 +603,10 @@ export default function TransactionModal({
                             type="button"
                             key={value}
                             onClick={() => set('category', value)}
-                            className={`flex flex-col items-center gap-1 rounded-xl border px-1 py-2 text-center text-[10px] leading-tight font-medium transition ${
+                            className={`flex flex-col items-center gap-1 rounded-2xl border px-1 py-2 text-center text-[10px] leading-tight font-medium transition ${
                               active
-                                ? 'border-brand-500 bg-brand-50 text-brand-700 dark:border-emerald-500 dark:bg-emerald-950/60 dark:text-emerald-300'
-                                : 'border-gray-200 text-gray-500 hover:bg-gray-50 dark:border-slate-700 dark:text-slate-400 dark:hover:bg-slate-800'
+                                ? 'border-indigo-500 bg-indigo-500/15 text-indigo-600 dark:text-indigo-400'
+                                : 'border-zinc-200/80 text-zinc-500 hover:bg-zinc-100 dark:border-white/10 dark:text-zinc-400 dark:hover:bg-zinc-800'
                             }`}
                           >
                             <Icon className="h-4 w-4" />

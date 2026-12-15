@@ -44,6 +44,7 @@ export default function SavingsPage({
   const activeMeta = SUB_TABS.find((t) => t.id === subTab) ?? SUB_TABS[0]
 
   async function handleDelete() {
+    if (!toDelete || deleting) return
     setDeleting(true)
     try {
       await deleteSavingsGoal(toDelete.id)
@@ -65,25 +66,27 @@ export default function SavingsPage({
 
   return (
     <>
-      <header className="rounded-b-[2rem] bg-brand-600 px-5 pt-6 pb-20 text-white dark:bg-emerald-900">
+      <header className="px-4 pt-5 pb-3">
         <div className="flex items-center justify-between gap-2">
           <div className="min-w-0">
-            <h1 className="truncate text-lg font-bold">{activeMeta.title}</h1>
-            <p className="truncate text-xs text-white/80">{activeMeta.subtitle}</p>
+            <h1 className="truncate text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+              {activeMeta.title}
+            </h1>
+            <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{activeMeta.subtitle}</p>
           </div>
           <motion.button
             type="button"
             whileTap={{ scale: 0.94 }}
             transition={SPRING_SNAPPY}
             onClick={handlePrimaryAction}
-            className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-white/15 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/25"
+            className="inline-flex shrink-0 items-center gap-1 rounded-full bg-indigo-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm shadow-indigo-500/25 transition-colors hover:bg-indigo-500"
           >
             <Plus className="h-4 w-4" />
             {subTab === 'debts' ? 'Catat' : subTab === 'bills' ? 'Tambah' : 'Buat'}
           </motion.button>
         </div>
 
-        <div className="mt-4 grid grid-cols-3 gap-1 rounded-2xl bg-black/15 p-1">
+        <div className="mt-4 grid grid-cols-3 gap-1 rounded-2xl border border-zinc-200/80 bg-white/70 p-1 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
           {SUB_TABS.map((t) => {
             const active = subTab === t.id
             return (
@@ -91,15 +94,17 @@ export default function SavingsPage({
                 key={t.id}
                 type="button"
                 onClick={() => onSubTabChange(t.id)}
-                className={`relative rounded-xl py-1.5 text-[11px] font-semibold transition-colors ${
-                  active ? 'text-brand-700 dark:text-emerald-300' : 'text-white/80 hover:text-white'
+                className={`relative rounded-xl py-2 text-[11px] font-semibold transition-colors ${
+                  active
+                    ? 'text-white'
+                    : 'text-zinc-500 hover:text-zinc-800 dark:text-zinc-400 dark:hover:text-zinc-200'
                 }`}
               >
                 {active && (
                   <motion.span
                     layoutId="savingsSubTabPill"
                     transition={SPRING_SNAPPY}
-                    className="absolute inset-0 rounded-xl bg-white shadow-xs dark:bg-slate-900"
+                    className="absolute inset-0 rounded-xl bg-indigo-600 shadow-xs"
                   />
                 )}
                 <span className="relative z-10">{t.label}</span>
@@ -122,34 +127,38 @@ export default function SavingsPage({
               <motion.section
                 whileHover={{ y: -2 }}
                 transition={SPRING_SNAPPY}
-                className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/70 dark:border dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
+                className="relative mx-4 mt-2 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-br from-zinc-900 via-zinc-900 to-indigo-950/80 p-5 text-white shadow-xl"
               >
-                <p className="text-xs font-medium text-gray-500 dark:text-slate-400">Total ditabung</p>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-indigo-500/25 blur-3xl"
+                />
+                <p className="relative z-10 text-xs font-medium text-zinc-400">Total ditabung</p>
                 {loading ? (
-                  <Skeleton className="mt-2 h-8 w-44" />
+                  <div className="relative z-10 mt-2 h-9 w-44 animate-pulse rounded-xl bg-white/10" />
                 ) : (
-                  <p className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-slate-100">
+                  <p className="relative z-10 mt-1 text-3xl font-extrabold tracking-tight text-white tabular-nums">
                     <PrivacyMask hidden={hidden}>
                       <AnimatedAmount value={totalSaved} />
                     </PrivacyMask>
                   </p>
                 )}
                 {!loading && goals.length > 0 && (
-                  <div className="mt-3">
-                    <div className="flex justify-between text-xs text-gray-500 dark:text-slate-400">
+                  <div className="relative z-10 mt-3.5">
+                    <div className="flex justify-between text-xs text-zinc-400">
                       <span>
-                        {goals.length} target · Total sasaran{' '}
-                        <strong className="text-gray-700 dark:text-slate-200">
+                        <span className="tabular-nums">{goals.length}</span> target · Sasaran{' '}
+                        <strong className="text-zinc-200 tabular-nums">
                           <PrivacyMask hidden={hidden}>{formatRupiah(totalTarget)}</PrivacyMask>
                         </strong>
                       </span>
-                      <span className="font-semibold text-emerald-600 dark:text-emerald-400">
+                      <span className="font-bold text-indigo-400 tabular-nums">
                         {Math.round(overallPercent)}%
                       </span>
                     </div>
-                    <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-gray-100 dark:bg-slate-800">
+                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-white/10">
                       <motion.div
-                        className="h-full rounded-full bg-emerald-500"
+                        className="h-full rounded-full bg-indigo-500"
                         initial={{ width: '0%' }}
                         animate={{ width: `${overallPercent}%` }}
                         transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
@@ -159,28 +168,28 @@ export default function SavingsPage({
                 )}
               </motion.section>
 
-              <section className="mx-4 mt-5">
+              <section className="mx-4 mt-4">
                 {loading ? (
                   <div className="space-y-3">
                     {[0, 1].map((i) => (
                       <div
                         key={i}
-                        className="rounded-2xl border border-gray-100 bg-white p-4 dark:border-slate-800 dark:bg-slate-900"
+                        className="rounded-3xl border border-zinc-200/80 bg-white/80 p-4 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
                       >
                         <div className="flex items-center gap-3">
-                          <Skeleton className="h-10 w-10 rounded-xl" />
+                          <Skeleton className="h-10 w-10 rounded-2xl" />
                           <div className="flex-1 space-y-1.5">
                             <Skeleton className="h-4 w-32" />
                             <Skeleton className="h-3 w-24" />
                           </div>
                         </div>
                         <Skeleton className="mt-4 h-2 w-full rounded-full" />
-                        <Skeleton className="mt-3.5 h-9 w-full rounded-xl" />
+                        <Skeleton className="mt-3.5 h-9 w-full rounded-2xl" />
                       </div>
                     ))}
                   </div>
                 ) : goals.length === 0 ? (
-                  <div className="rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+                  <div className="rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
                     <EmptyState
                       icon={PiggyBank}
                       title="Belum ada target tabungan"

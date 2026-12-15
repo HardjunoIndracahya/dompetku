@@ -46,7 +46,7 @@ export default function RecurringBillsSection({ hidden, onCreateBill, onPayBill 
   }, [enriched])
 
   async function handleDelete() {
-    if (!toDelete) return
+    if (!toDelete || deleting) return
     setDeleting(true)
     try {
       const next = recurringBills.filter((b) => b.id !== toDelete.id)
@@ -66,29 +66,29 @@ export default function RecurringBillsSection({ hidden, onCreateBill, onPayBill 
       <motion.section
         whileHover={{ y: -2 }}
         transition={SPRING_SNAPPY}
-        className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-5 shadow-lg shadow-gray-200/70 dark:border dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
+        className="mx-4 mt-2 rounded-3xl border border-zinc-200/80 bg-white/80 p-5 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
       >
-        <p className="text-xs font-medium text-gray-500 dark:text-slate-400">
+        <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
           Belum dibayar · {formatMonthYear()}
         </p>
-        <p className="mt-1 text-3xl font-extrabold tracking-tight text-gray-900 dark:text-slate-100">
+        <p className="mt-1 text-3xl font-extrabold tracking-tight text-zinc-900 tabular-nums dark:text-zinc-100">
           <PrivacyMask hidden={hidden}>
             <AnimatedAmount value={summary.unpaidTotal} />
           </PrivacyMask>
         </p>
         <div className="mt-3 flex items-center gap-2 text-xs">
-          <span className="rounded-full bg-amber-50 px-2.5 py-1 font-semibold text-amber-700 dark:bg-amber-950/70 dark:text-amber-300">
+          <span className="rounded-full bg-amber-500/15 px-2.5 py-1 font-semibold text-amber-600 tabular-nums dark:text-amber-400">
             {summary.unpaidCount} belum dibayar
           </span>
-          <span className="rounded-full bg-emerald-50 px-2.5 py-1 font-semibold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+          <span className="rounded-full bg-teal-500/15 px-2.5 py-1 font-semibold text-teal-600 tabular-nums dark:text-teal-400">
             {summary.paidCount} lunas
           </span>
         </div>
       </motion.section>
 
-      <section className="mx-4 mt-5">
+      <section className="mx-4 mt-4">
         {enriched.length === 0 ? (
-          <div className="rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
             <EmptyState
               icon={Repeat}
               title="Belum ada tagihan rutin"
@@ -118,36 +118,36 @@ export default function RecurringBillsSection({ hidden, onCreateBill, onPayBill 
                     initial="hidden"
                     animate="visible"
                     exit={{ opacity: 0, height: 0, overflow: 'hidden', transition: { duration: 0.2 } }}
-                    className={`rounded-2xl border p-4 shadow-sm transition-colors ${
+                    className={`rounded-3xl border p-4 shadow-xs backdrop-blur-xl transition-colors ${
                       info.isPaidThisMonth
-                        ? 'border-gray-100 bg-white/80 dark:border-slate-800 dark:bg-slate-900/70'
+                        ? 'border-zinc-200/60 bg-white/60 dark:border-white/5 dark:bg-zinc-900/50'
                         : info.isDueSoon
-                          ? 'border-amber-200 bg-white dark:border-amber-900/60 dark:bg-slate-900'
-                          : 'border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900'
+                          ? 'border-amber-500/40 bg-white/85 dark:border-amber-500/35 dark:bg-zinc-900/80'
+                          : 'border-zinc-200/80 bg-white/80 dark:border-white/10 dark:bg-zinc-900/70'
                     }`}
                   >
                     <div className="flex items-start gap-3">
-                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${badge}`}>
+                      <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${badge}`}>
                         <CatIcon className="h-5 w-5" />
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-1.5">
-                          <h3 className="truncate text-sm font-bold text-gray-900 dark:text-slate-100">
+                          <h3 className="truncate text-sm font-bold text-zinc-900 dark:text-zinc-100">
                             {bill.name}
                           </h3>
                           {info.isPaidThisMonth ? (
-                            <span className="inline-flex items-center gap-0.5 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300">
+                            <span className="inline-flex items-center gap-0.5 rounded-full bg-teal-500/15 px-2 py-0.5 text-[10px] font-bold text-teal-600 dark:text-teal-400">
                               <CheckCircle2 className="h-3 w-3" />
                               Lunas
                             </span>
                           ) : (
                             <span
-                              className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                              className={`inline-flex items-center gap-0.5 rounded-full px-2 py-0.5 text-[10px] font-bold tabular-nums ${
                                 info.isOverdue
-                                  ? 'bg-red-50 text-red-600 dark:bg-red-950/70 dark:text-red-300'
+                                  ? 'bg-rose-500/15 text-rose-600 dark:text-rose-400'
                                   : info.isDueSoon
-                                    ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'
-                                    : 'bg-gray-100 text-gray-600 dark:bg-slate-800 dark:text-slate-300'
+                                    ? 'bg-amber-500/15 text-amber-600 dark:text-amber-400'
+                                    : 'bg-zinc-200/70 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300'
                               }`}
                             >
                               <CalendarClock className="h-3 w-3" />
@@ -155,17 +155,17 @@ export default function RecurringBillsSection({ hidden, onCreateBill, onPayBill 
                             </span>
                           )}
                         </div>
-                        <p className="mt-0.5 text-xs text-gray-500 dark:text-slate-400">
+                        <p className="mt-0.5 text-xs text-zinc-500 tabular-nums dark:text-zinc-400">
                           {bill.category} · Tiap tgl {bill.dueDay}
                         </p>
                       </div>
 
                       <div className="flex items-start gap-1">
                         <p
-                          className={`text-sm font-extrabold whitespace-nowrap ${
+                          className={`text-sm font-extrabold whitespace-nowrap tabular-nums ${
                             info.isPaidThisMonth
-                              ? 'text-gray-400 dark:text-slate-500'
-                              : 'text-gray-900 dark:text-slate-100'
+                              ? 'text-zinc-400 dark:text-zinc-500'
+                              : 'text-zinc-900 dark:text-zinc-100'
                           }`}
                         >
                           <PrivacyMask hidden={hidden}>{formatRupiah(bill.amount)}</PrivacyMask>
@@ -175,7 +175,7 @@ export default function RecurringBillsSection({ hidden, onCreateBill, onPayBill 
                           whileTap={{ scale: 0.88 }}
                           transition={SPRING_SNAPPY}
                           onClick={() => setToDelete(bill)}
-                          className="-mr-1 rounded-lg p-1 text-gray-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-slate-600 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+                          className="-mr-1 rounded-xl p-1 text-zinc-300 transition-colors hover:bg-rose-500/10 hover:text-rose-500 dark:text-zinc-600 dark:hover:text-rose-400"
                           aria-label={`Hapus tagihan ${bill.name}`}
                         >
                           <Trash2 className="h-4 w-4" />
@@ -189,7 +189,7 @@ export default function RecurringBillsSection({ hidden, onCreateBill, onPayBill 
                         whileTap={{ scale: 0.96 }}
                         transition={SPRING_SNAPPY}
                         onClick={() => onPayBill(bill)}
-                        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-brand-600 py-2.5 text-xs font-bold text-white transition-colors hover:bg-brand-700 dark:bg-emerald-600 dark:hover:bg-emerald-500"
+                        className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-2xl bg-indigo-600 py-2.5 text-xs font-bold text-white shadow-sm shadow-indigo-500/20 transition-colors hover:bg-indigo-500"
                       >
                         <CheckCircle2 className="h-4 w-4" />
                         Bayar Bulan Ini

@@ -9,10 +9,10 @@ import { LIST_STAGGER } from '../../lib/motion'
 
 export function TransactionListSkeleton({ rows = 4 }) {
   return (
-    <ul className="divide-y divide-gray-100 dark:divide-slate-800">
+    <ul className="divide-y divide-zinc-200/60 dark:divide-white/5">
       {Array.from({ length: rows }, (_, i) => (
-        <li key={i} className="flex items-center gap-3 px-4 py-3">
-          <Skeleton className="h-9 w-9 rounded-xl" />
+        <li key={i} className="flex items-center gap-3 px-4 py-3.5">
+          <Skeleton className="h-10 w-10 rounded-2xl" />
           <div className="flex-1 space-y-1.5">
             <Skeleton className="h-3.5 w-28" />
             <Skeleton className="h-3 w-40" />
@@ -35,14 +35,14 @@ export default function RecentTransactions({ transactions, loading, onEdit, onCh
           onSeeAll && (
             <button
               onClick={onSeeAll}
-              className="text-xs font-semibold text-brand-600 hover:underline dark:text-emerald-400"
+              className="text-xs font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
             >
               Semua
             </button>
           )
         }
       />
-      <div className="mx-4 overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+      <div className="mx-4 overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
         {loading ? (
           <TransactionListSkeleton />
         ) : transactions.length === 0 ? (
@@ -56,7 +56,7 @@ export default function RecentTransactions({ transactions, loading, onEdit, onCh
             variants={LIST_STAGGER}
             initial="hidden"
             animate="visible"
-            className="divide-y divide-gray-100 dark:divide-slate-800"
+            className="divide-y divide-zinc-200/60 dark:divide-white/5"
           >
             <AnimatePresence initial={false}>
               {transactions.map((t) => (

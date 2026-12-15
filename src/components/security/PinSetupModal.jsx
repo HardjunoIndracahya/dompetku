@@ -96,7 +96,7 @@ export default function PinSetupModal({ open, mode = 'enable', onClose, onChange
   return (
     <Modal open={open} onClose={busy ? undefined : onClose} title={title}>
       <div className="pb-2">
-        <p className="mb-4 text-center text-xs text-gray-500 dark:text-slate-400">{subtitle}</p>
+        <p className="mb-4 text-center text-xs text-zinc-500 dark:text-zinc-400">{subtitle}</p>
         <PinNumpad
           value={pin}
           onChange={(next) => {

@@ -122,7 +122,7 @@ export default function TransferModal({ open, wallets, onClose, onSaved, onCreat
                 whileTap={{ scale: 0.9, rotate: 180 }}
                 transition={SPRING_SNAPPY}
                 onClick={handleSwap}
-                className="flex h-8 w-8 items-center justify-center rounded-full border border-gray-200 bg-gray-50 text-gray-600 transition-colors hover:border-brand-500 hover:text-brand-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+                className="flex h-8 w-8 items-center justify-center rounded-full border border-zinc-200/80 bg-zinc-100 text-zinc-600 transition-colors hover:border-indigo-500 hover:text-indigo-600 dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:text-indigo-400"
                 aria-label="Tukar dompet asal dan tujuan"
               >
                 <ArrowUpDown className="h-4 w-4" />
@@ -144,7 +144,7 @@ export default function TransferModal({ open, wallets, onClose, onSaved, onCreat
           </div>
 
           {sameWallet && (
-            <p className="rounded-xl bg-red-50 px-3 py-2 text-xs font-medium text-red-600 dark:bg-red-950/60 dark:text-red-300">
+            <p className="rounded-2xl border border-rose-500/20 bg-rose-500/10 px-3 py-2 text-xs font-medium text-rose-600 dark:text-rose-400">
               Dompet asal dan tujuan tidak boleh sama.
             </p>
           )}
@@ -154,7 +154,7 @@ export default function TransferModal({ open, wallets, onClose, onSaved, onCreat
           </Field>
 
           {exceedsBalance && !sameWallet && (
-            <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+            <p className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
               Nominal melebihi saldo {fromWallet.name}. Saldo dompet asal akan menjadi minus.
             </p>
           )}

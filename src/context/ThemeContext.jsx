@@ -5,9 +5,9 @@ const ThemeContext = createContext(null)
 
 function readInitialDark() {
   try {
-    return localStorage.getItem(THEME_KEY) === 'dark'
+    return localStorage.getItem(THEME_KEY) !== 'light'
   } catch {
-    return false
+    return true
   }
 }
 
@@ -24,7 +24,7 @@ export function ThemeProvider({ children }) {
     }
     const meta = document.querySelector('meta[name="theme-color"]')
     if (meta) {
-      meta.setAttribute('content', dark ? '#020617' : '#10b981')
+      meta.setAttribute('content', dark ? '#09090B' : '#F4F4F5')
     }
   }, [dark])
 

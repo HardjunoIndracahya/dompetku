@@ -83,9 +83,16 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
   }, [tab])
 
   const unpaidDebtsCount = useMemo(() => debts.filter((d) => !d.isPaid).length, [debts])
-  const unpaidBillsCount = useMemo(() => {
+  const { unpaidBillsCount, dueBillsCount } = useMemo(() => {
     const now = new Date()
-    return recurringBills.filter((b) => !getBillDueInfo(b, now).isPaidThisMonth).length
+    let unpaid = 0
+    let dueSoon = 0
+    for (const b of recurringBills) {
+      const info = getBillDueInfo(b, now)
+      if (!info.isPaidThisMonth) unpaid += 1
+      if (info.isDueSoon) dueSoon += 1
+    }
+    return { unpaidBillsCount: unpaid, dueBillsCount: dueSoon }
   }, [recurringBills])
 
   /** Called after any mutation: refresh home data and signal the history tab to re-fetch. */
@@ -129,7 +136,7 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
   }
 
   return (
-    <div className="mx-auto min-h-screen max-w-md overflow-x-hidden bg-gray-50 pb-24 dark:bg-slate-950">
+    <div className="mx-auto min-h-screen max-w-md overflow-x-hidden bg-[#F4F4F5] pb-28 dark:bg-[#09090B]">
       <AnimatePresence mode="wait" initial={false}>
         <motion.div
           key={tab}
@@ -140,7 +147,11 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
         >
           {tab === 'home' && (
             <>
-              <Header onOpenSettings={() => setSettingsOpen(true)} />
+              <Header
+                onOpenSettings={() => setSettingsOpen(true)}
+                dueBillsCount={dueBillsCount}
+                onOpenBills={() => openSavingsHub('bills')}
+              />
               <SummaryCard
                 totalBalance={totalBalance}
                 totalSaved={totalSaved}
@@ -152,12 +163,11 @@ export default function Dashboard({ pinEnabled = false, onPinStatusChange }) {
               <QuickActions
                 onExpense={() => openTx('expense', 'manual')}
                 onIncome={() => openTx('income', 'manual')}
+                onTransfer={() => setTransferOpen(true)}
+                onScanAI={() => openTx('expense', 'scan')}
                 onAskAI={() => setTab('ai')}
               />
-              <AiQuickAddBar
-                onOpenAiText={() => openTx('expense', 'ai')}
-                onOpenScanReceipt={() => openTx('expense', 'scan')}
-              />
+              <AiQuickAddBar onOpenAiText={() => openTx('expense', 'ai')} />
               <MoreShortcutsBar
                 unpaidDebtsCount={unpaidDebtsCount}
                 unpaidBillsCount={unpaidBillsCount}

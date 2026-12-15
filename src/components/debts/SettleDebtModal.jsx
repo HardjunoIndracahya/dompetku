@@ -88,7 +88,7 @@ export default function SettleDebtModal({ debt, wallets, onClose, onSettled, onC
       footer={
         wallets.length > 0 && (
           <Button
-            variant={isPiutang ? 'primary' : 'expense'}
+            variant={isPiutang ? 'income' : 'expense'}
             className="w-full"
             loading={saving}
             onClick={handleConfirm}
@@ -110,10 +110,10 @@ export default function SettleDebtModal({ debt, wallets, onClose, onSettled, onC
         displayDebt && (
           <form onSubmit={handleConfirm} className="space-y-4">
             <div
-              className={`rounded-2xl px-4 py-3 ${
+              className={`rounded-2xl border px-4 py-3 ${
                 isPiutang
-                  ? 'bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100'
-                  : 'bg-red-50 text-red-900 dark:bg-red-950/60 dark:text-red-100'
+                  ? 'border-teal-500/20 bg-teal-500/10 text-zinc-900 dark:text-teal-100'
+                  : 'border-rose-500/20 bg-rose-500/10 text-zinc-900 dark:text-rose-100'
               }`}
             >
               <p className="text-xs opacity-80">
@@ -121,7 +121,13 @@ export default function SettleDebtModal({ debt, wallets, onClose, onSettled, onC
                   ? `Terima pelunasan dari ${displayDebt.personName}`
                   : `Bayar utang ke ${displayDebt.personName}`}
               </p>
-              <p className="mt-0.5 text-lg font-extrabold">
+              <p
+                className={`mt-0.5 text-lg font-extrabold tabular-nums ${
+                  isPiutang
+                    ? 'text-teal-600 dark:text-teal-400'
+                    : 'text-rose-600 dark:text-rose-400'
+                }`}
+              >
                 {isPiutang ? '+' : '-'}
                 {formatRupiah(amount)}
               </p>
@@ -146,7 +152,7 @@ export default function SettleDebtModal({ debt, wallets, onClose, onSettled, onC
             </Field>
 
             {exceedsBalance && (
-              <p className="rounded-xl bg-amber-50 px-3 py-2 text-xs text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+              <p className="rounded-2xl border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs text-amber-700 dark:text-amber-300">
                 Nominal melebihi saldo {selectedWallet.name}. Saldo dompet akan menjadi minus.
               </p>
             )}

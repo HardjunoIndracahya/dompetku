@@ -9,12 +9,12 @@ const MonthlyBarChart = lazy(() => import('./MonthlyBarChart'))
 
 function Legend() {
   return (
-    <div className="flex items-center gap-3 text-[11px] text-gray-500 dark:text-slate-400">
-      <span className="flex items-center gap-1">
-        <span className="h-2 w-2 rounded-sm bg-[#10b981]" /> Masuk
+    <div className="flex items-center gap-3 text-[11px] font-medium text-zinc-500 dark:text-zinc-400">
+      <span className="flex items-center gap-1.5">
+        <span className="h-2 w-2 rounded-full bg-teal-500" /> Masuk
       </span>
-      <span className="flex items-center gap-1">
-        <span className="h-2 w-2 rounded-sm bg-[#ef6461]" /> Keluar
+      <span className="flex items-center gap-1.5">
+        <span className="h-2 w-2 rounded-full bg-rose-500" /> Keluar
       </span>
     </div>
   )
@@ -36,7 +36,7 @@ export default function MonthlyChart({ series, loading, hidden }) {
   return (
     <section className="mt-6">
       <SectionHeader title="6 bulan terakhir" action={<Legend />} />
-      <div className="mx-4 rounded-2xl border border-gray-100 bg-white px-2 pt-3 pb-2 dark:border-slate-800 dark:bg-slate-900">
+      <div className="mx-4 rounded-3xl border border-zinc-200/80 bg-white/80 px-2 pt-3 pb-2 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
         {loading ? (
           <ChartSkeleton />
         ) : isEmpty ? (

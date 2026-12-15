@@ -37,34 +37,34 @@ export default function TransactionItem({ transaction, onEdit, onDelete, showDat
             onEdit(transaction)
           }
         }}
-        className={`flex items-center gap-3 px-4 py-3 transition-colors ${
-          onEdit ? 'cursor-pointer hover:bg-gray-50 active:bg-gray-100/80 dark:hover:bg-slate-800/60' : ''
+        className={`flex items-center gap-3 px-4 py-3.5 transition-colors ${
+          onEdit ? 'cursor-pointer hover:bg-zinc-100/70 active:bg-zinc-200/50 dark:hover:bg-white/[0.03]' : ''
         }`}
       >
-        <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${badge}`}>
+        <div className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl ${badge}`}>
           <Icon className="h-4 w-4" />
         </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-gray-900 dark:text-slate-100">
+          <p className="truncate text-sm font-semibold text-zinc-900 dark:text-zinc-100">
             {transaction.category}
           </p>
-          <p className="truncate text-xs text-gray-500 dark:text-slate-400">{subtitle}</p>
+          <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{subtitle}</p>
         </div>
         <div className="text-right">
           <p
-            className={`text-sm font-bold whitespace-nowrap ${
+            className={`text-sm font-bold whitespace-nowrap tabular-nums ${
               isTransfer
                 ? 'text-sky-600 dark:text-sky-400'
                 : isIncome
-                  ? 'text-brand-600 dark:text-emerald-400'
-                  : 'text-red-500 dark:text-red-400'
+                  ? 'text-teal-600 dark:text-teal-400'
+                  : 'text-rose-600 dark:text-rose-400'
             }`}
           >
             {isIncome ? '+' : '-'}
             {formatRupiah(transaction.amount)}
           </p>
           {showDate && (
-            <p className="text-[11px] text-gray-400 dark:text-slate-500">
+            <p className="text-[11px] text-zinc-400 tabular-nums dark:text-zinc-500">
               {formatShortDate(transaction.transaction_date)}
             </p>
           )}
@@ -77,7 +77,7 @@ export default function TransactionItem({ transaction, onEdit, onDelete, showDat
             e.stopPropagation()
             onDelete(transaction)
           }}
-          className="-mr-1 rounded-lg p-1.5 text-gray-300 transition-colors hover:bg-red-50 hover:text-red-500 dark:text-slate-600 dark:hover:bg-red-950/50 dark:hover:text-red-400"
+          className="-mr-1 rounded-xl p-1.5 text-zinc-300 transition-colors hover:bg-rose-500/10 hover:text-rose-500 dark:text-zinc-600 dark:hover:text-rose-400"
           aria-label="Hapus transaksi"
         >
           <Trash2 className="h-4 w-4" />

@@ -91,11 +91,15 @@ export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
 
   return (
     <>
-      <header className="rounded-b-[2rem] bg-brand-600 px-5 pt-6 pb-20 text-white dark:bg-emerald-900">
+      <header className="px-4 pt-5 pb-3">
         <div className="flex items-center justify-between gap-2">
           <div>
-            <h1 className="text-lg font-bold">Riwayat</h1>
-            <p className="text-xs text-white/80">Ketuk transaksi untuk edit atau hapus</p>
+            <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+              Riwayat
+            </h1>
+            <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              Ketuk transaksi untuk edit atau hapus
+            </p>
           </div>
           <motion.button
             type="button"
@@ -103,7 +107,7 @@ export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
             transition={SPRING_SNAPPY}
             onClick={handleExportCsv}
             disabled={loading || filtered.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 px-3 py-2 text-xs font-bold text-white transition-colors hover:bg-white/25 disabled:cursor-not-allowed disabled:opacity-40"
+            className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs font-bold text-indigo-600 transition-colors hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-40 dark:text-indigo-400"
           >
             <Download className="h-3.5 w-3.5" />
             Export CSV
@@ -117,19 +121,19 @@ export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
       <motion.section
         whileHover={{ y: -2 }}
         transition={SPRING_SNAPPY}
-        className="relative z-10 mx-4 -mt-14 rounded-3xl bg-white p-4 shadow-lg shadow-gray-200/70 dark:border dark:border-slate-800 dark:bg-slate-900 dark:shadow-none"
+        className="mx-4 mt-1 rounded-3xl border border-zinc-200/80 bg-white/80 p-4 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
       >
         <HistoryFilters filters={filters} onChange={setFilters} wallets={wallets} />
-        <div className="mt-3 grid grid-cols-2 gap-2">
-          <div className="rounded-xl bg-gray-50 px-3 py-2 dark:bg-slate-800/80">
-            <p className="text-[11px] text-gray-500 dark:text-slate-400">Masuk</p>
-            <p className="text-sm font-bold text-brand-700 dark:text-emerald-400">
+        <div className="mt-3 grid grid-cols-2 gap-2.5">
+          <div className="rounded-2xl border border-zinc-200/60 bg-zinc-100/70 px-3.5 py-2.5 dark:border-white/5 dark:bg-zinc-950/60">
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Masuk</p>
+            <p className="mt-0.5 text-sm font-bold text-teal-600 tabular-nums dark:text-teal-400">
               <AnimatedAmount value={totals.income} formatter={formatCompact} animateOnMount={false} />
             </p>
           </div>
-          <div className="rounded-xl bg-gray-50 px-3 py-2 dark:bg-slate-800/80">
-            <p className="text-[11px] text-gray-500 dark:text-slate-400">Keluar</p>
-            <p className="text-sm font-bold text-red-500 dark:text-red-400">
+          <div className="rounded-2xl border border-zinc-200/60 bg-zinc-100/70 px-3.5 py-2.5 dark:border-white/5 dark:bg-zinc-950/60">
+            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Keluar</p>
+            <p className="mt-0.5 text-sm font-bold text-rose-600 tabular-nums dark:text-rose-400">
               <AnimatedAmount value={totals.expense} formatter={formatCompact} animateOnMount={false} />
             </p>
           </div>
@@ -138,11 +142,11 @@ export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
 
       <div className="mt-5 space-y-4">
         {loading ? (
-          <div className="mx-4 overflow-hidden rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="mx-4 overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
             <TransactionListSkeleton rows={6} />
           </div>
         ) : groups.length === 0 ? (
-          <div className="mx-4 rounded-2xl border border-gray-100 bg-white dark:border-slate-800 dark:bg-slate-900">
+          <div className="mx-4 rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
             {hasActiveFilters ? (
               <EmptyState
                 icon={SearchX}
@@ -151,7 +155,7 @@ export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
                 action={
                   <button
                     onClick={() => setFilters(DEFAULT_FILTERS)}
-                    className="text-sm font-semibold text-brand-600 hover:underline dark:text-emerald-400"
+                    className="text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
                   >
                     Reset filter
                   </button>
@@ -177,12 +181,14 @@ export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
                 transition={{ duration: 0.2, ease: 'easeOut' }}
               >
                 <div className="mb-1.5 flex items-center justify-between px-5">
-                  <h2 className="text-xs font-semibold text-gray-500 dark:text-slate-400">
+                  <h2 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
                     {formatLongDate(g.date)}
                   </h2>
                   <span
-                    className={`text-xs font-semibold ${
-                      g.net >= 0 ? 'text-brand-600 dark:text-emerald-400' : 'text-red-500 dark:text-red-400'
+                    className={`text-xs font-bold tabular-nums ${
+                      g.net >= 0
+                        ? 'text-teal-600 dark:text-teal-400'
+                        : 'text-rose-600 dark:text-rose-400'
                     }`}
                   >
                     {g.net >= 0 ? '+' : ''}
@@ -193,7 +199,7 @@ export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
                   variants={LIST_STAGGER}
                   initial="hidden"
                   animate="visible"
-                  className="mx-4 divide-y divide-gray-100 overflow-hidden rounded-2xl border border-gray-100 bg-white dark:divide-slate-800 dark:border-slate-800 dark:bg-slate-900"
+                  className="mx-4 divide-y divide-zinc-200/60 overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 shadow-xs backdrop-blur-xl dark:divide-white/5 dark:border-white/10 dark:bg-zinc-900/70"
                 >
                   <AnimatePresence initial={false}>
                     {g.items.map((t) => (
