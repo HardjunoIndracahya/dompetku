@@ -99,18 +99,20 @@ export default function AIPage({
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-6rem)] flex-col pb-24">
-      <header className="px-4 pt-5 pb-3">
+    <div className="mx-auto flex min-h-[calc(100vh-6rem)] w-full max-w-4xl flex-col px-4 pt-5 pb-24 md:min-h-screen md:px-6 md:pt-6 md:pb-6 lg:px-8 lg:pt-8">
+      <header className="pb-4">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-md shadow-indigo-500/30">
               <Sparkles className="h-5 w-5" />
             </div>
             <div>
-              <h1 className="text-lg leading-tight font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
+              <h1 className="text-lg leading-tight font-bold tracking-tight text-zinc-900 md:text-2xl dark:text-zinc-100">
                 DompetKu AI
               </h1>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">Asisten keuangan pribadimu</p>
+              <p className="text-xs text-zinc-500 md:text-sm dark:text-zinc-400">
+                Asisten keuangan pribadimu
+              </p>
             </div>
           </div>
           {messages.length > 0 && (
@@ -130,7 +132,7 @@ export default function AIPage({
         </div>
       </header>
 
-      <div className="flex-1 px-4 pt-2">
+      <div className="flex-1 pt-1">
         {messages.length === 0 ? (
           <motion.div
             whileHover={{ y: -2 }}
@@ -240,7 +242,7 @@ export default function AIPage({
         )}
       </div>
 
-      <div className="fixed inset-x-0 bottom-[5.5rem] z-30 mx-auto max-w-md px-4 [margin-bottom:env(safe-area-inset-bottom)]">
+      <div className="fixed inset-x-0 bottom-[5.5rem] z-30 mx-auto max-w-md px-4 [margin-bottom:env(safe-area-inset-bottom)] md:sticky md:inset-x-auto md:bottom-4 md:mx-0 md:mt-4 md:max-w-none md:px-0">
         <form
           onSubmit={(e) => {
             e.preventDefault()

@@ -8,7 +8,7 @@ export default function SavingsBanner({ goals, totalSaved, hidden, onOpenTab, on
   const hasGoals = goals.length > 0
 
   return (
-    <section className="mx-4 mt-5">
+    <section>
       <motion.div
         role="button"
         tabIndex={0}

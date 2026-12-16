@@ -47,14 +47,14 @@ export default function PinLockScreen({ onUnlock }) {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0, scale: 0.98 }}
       transition={{ duration: 0.2 }}
-      className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center overflow-hidden bg-[#F4F4F5] px-4 py-8 dark:bg-[#09090B]"
+      className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#F4F4F5] px-4 py-8 dark:bg-[#09090B]"
     >
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-20 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-indigo-500/20 blur-3xl dark:bg-indigo-600/25"
+        className="pointer-events-none absolute -top-20 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-indigo-500/20 blur-3xl dark:bg-indigo-600/25"
       />
 
-      <div className="relative z-10 w-full">
+      <div className="relative z-10 w-full max-w-md">
         <div className="mb-6 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/30">
             <Wallet className="h-6 w-6" />

@@ -26,23 +26,33 @@ export default function App() {
 
   if (loading) {
     content = (
-      <div className="mx-auto min-h-screen max-w-md overflow-x-hidden bg-[#F4F4F5] px-4 pt-6 dark:bg-[#09090B]">
-        <div className="flex items-center justify-between pb-4">
-          <div className="space-y-1.5">
-            <Skeleton className="h-5 w-32" />
-            <Skeleton className="h-3 w-40" />
+      <div className="min-h-screen w-full overflow-x-hidden bg-[#F4F4F5] dark:bg-[#09090B]">
+        <div className="mx-auto max-w-[1600px] p-4 md:p-6 lg:p-8">
+          <div className="flex items-center justify-between pb-5">
+            <div className="space-y-1.5">
+              <Skeleton className="h-6 w-40" />
+              <Skeleton className="h-3.5 w-48" />
+            </div>
+            <Skeleton className="h-10 w-10 rounded-full" />
           </div>
-          <Skeleton className="h-10 w-10 rounded-full" />
-        </div>
-        <div className="space-y-3 rounded-3xl border border-white/10 bg-zinc-900 p-5">
-          <Skeleton className="h-3 w-20 !bg-white/10" />
-          <Skeleton className="h-9 w-48 !bg-white/10" />
-          <Skeleton className="mt-4 h-3 w-full !bg-white/10" />
-        </div>
-        <div className="mt-3 grid grid-cols-3 gap-2.5">
-          <Skeleton className="h-16 rounded-2xl" />
-          <Skeleton className="h-16 rounded-2xl" />
-          <Skeleton className="h-16 rounded-2xl" />
+          <div className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+            <div className="space-y-4">
+              <div className="space-y-3 rounded-3xl border border-white/10 bg-zinc-900 p-6">
+                <Skeleton className="h-3 w-24 !bg-white/10" />
+                <Skeleton className="h-10 w-56 !bg-white/10" />
+                <Skeleton className="mt-4 h-3 w-full !bg-white/10" />
+              </div>
+              <div className="grid grid-cols-3 gap-3">
+                <Skeleton className="h-20 rounded-2xl" />
+                <Skeleton className="h-20 rounded-2xl" />
+                <Skeleton className="h-20 rounded-2xl" />
+              </div>
+            </div>
+            <div className="space-y-4">
+              <Skeleton className="h-44 rounded-3xl" />
+              <Skeleton className="h-64 rounded-3xl" />
+            </div>
+          </div>
         </div>
       </div>
     )

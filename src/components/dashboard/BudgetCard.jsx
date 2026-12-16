@@ -41,7 +41,7 @@ export default function BudgetCard({ monthlyBudget, currentExpense, loading, hid
   const overBudget = info.remaining < 0
 
   return (
-    <section className="mt-6">
+    <section>
       <SectionHeader
         title={`Anggaran ${currentMonthShort()}`}
         action={
@@ -57,7 +57,7 @@ export default function BudgetCard({ monthlyBudget, currentExpense, loading, hid
       <motion.div
         whileHover={{ y: -2 }}
         transition={SPRING_SNAPPY}
-        className="mx-4 rounded-3xl border border-zinc-200/80 bg-white/80 p-4 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
+        className="rounded-3xl border border-zinc-200/80 bg-white/80 p-4 shadow-xs backdrop-blur-xl transition-all hover:border-white/20 hover:shadow-md hover:shadow-indigo-500/10 dark:border-white/10 dark:bg-zinc-900/70"
       >
         {loading ? (
           <div className="space-y-3">

@@ -6,6 +6,8 @@ import {
   CheckCircle2,
   Handshake,
   Image as ImageIcon,
+  Mic,
+  MicOff,
   Sparkles,
   Tag,
   Trash2,
@@ -25,6 +27,7 @@ import { createTransaction, deleteTransaction, updateTransaction } from '../../s
 import { parseTransactionWithAI, scanReceiptWithAI } from '../../services/ai'
 import { useAuth } from '../../context/AuthContext'
 import { useToast } from '../../context/ToastContext'
+import { useVoiceInput } from '../../hooks/useVoiceInput'
 import { SPRING_SNAPPY } from '../../lib/motion'
 
 const DEFAULT_CATEGORY = { expense: 'Makan & minum', income: 'Gaji' }
@@ -61,6 +64,7 @@ export default function TransactionModal({
   open,
   initialType = 'expense',
   initialTab = 'manual',
+  initialAiText = '',
   transaction = null,
   wallets,
   onClose,
@@ -91,17 +95,27 @@ export default function TransactionModal({
 
   const allCategories = useMemo(() => mergeCategories(customCategories), [customCategories])
 
+  const voice = useVoiceInput({
+    onResult: (transcript) => {
+      setAiText((prev) => (prev ? `${prev} ${transcript}` : transcript))
+      toast.info(`Suara terdeteksi: "${transcript}"`)
+    },
+    onError: (msg) => toast.error(msg),
+  })
+
   useEffect(() => {
     if (open) {
       setForm(initialForm(initialType, wallets, transaction))
       setEntryMode(transaction ? 'manual' : initialTab)
-      setAiText('')
+      setAiText(transaction ? '' : initialAiText)
       setScanPreview(null)
       setAiFilledBanner('')
       setConfirmDelete(false)
+    } else {
+      voice.stop()
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [open, initialType, initialTab, transaction])
+  }, [open, initialType, initialTab, initialAiText, transaction])
 
   const set = (key, value) => setForm((f) => ({ ...f, [key]: value }))
   const isExpense = form.type === 'expense'
@@ -356,16 +370,37 @@ export default function TransactionModal({
                     tipe, dan dompetnya.
                   </div>
 
-                  <Field label="Ceritakan transaksimu">
-                    <textarea
-                      rows={3}
-                      autoFocus
-                      disabled={parsing}
-                      placeholder="Contoh: Makan ayam geprek 18rb pakai BCA"
-                      value={aiText}
-                      onChange={(e) => setAiText(e.target.value)}
-                      className="w-full resize-none rounded-2xl border border-zinc-200/90 bg-white px-3.5 py-3 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-zinc-950/70 dark:text-zinc-100 dark:placeholder:text-zinc-500"
-                    />
+                  <Field label="Ceritakan transaksimu (ketik atau pakai suara)">
+                    <div className="relative">
+                      <textarea
+                        rows={3}
+                        autoFocus
+                        disabled={parsing}
+                        placeholder={
+                          voice.listening
+                            ? 'Mendengarkan suaramu...'
+                            : 'Contoh: Makan ayam geprek 18rb pakai BCA'
+                        }
+                        value={aiText}
+                        onChange={(e) => setAiText(e.target.value)}
+                        className="w-full resize-none rounded-2xl border border-zinc-200/90 bg-white px-3.5 py-3 pr-12 text-sm text-zinc-900 outline-none transition placeholder:text-zinc-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-white/10 dark:bg-zinc-950/70 dark:text-zinc-100 dark:placeholder:text-zinc-500"
+                      />
+                      <motion.button
+                        type="button"
+                        whileTap={{ scale: 0.9 }}
+                        transition={SPRING_SNAPPY}
+                        disabled={parsing}
+                        onClick={voice.toggle}
+                        aria-label={voice.listening ? 'Berhenti rekam suara' : 'Rekam suara'}
+                        className={`absolute right-2.5 bottom-2.5 flex h-9 w-9 items-center justify-center rounded-xl border transition-colors ${
+                          voice.listening
+                            ? 'animate-pulse border-rose-500 bg-rose-500/15 text-rose-500'
+                            : 'border-zinc-200/80 bg-zinc-100 text-zinc-600 hover:border-indigo-500/40 hover:text-indigo-600 dark:border-white/10 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:text-indigo-400'
+                        }`}
+                      >
+                        {voice.listening ? <MicOff className="h-4 w-4" /> : <Mic className="h-4 w-4" />}
+                      </motion.button>
+                    </div>
                   </Field>
 
                   <div>

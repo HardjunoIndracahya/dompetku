@@ -4,7 +4,7 @@ import { SPRING_SNAPPY } from '../../lib/motion'
 
 export default function AiQuickAddBar({ onOpenAiText }) {
   return (
-    <section className="mx-4 mt-4">
+    <section>
       <motion.button
         type="button"
         whileHover={{ y: -2 }}

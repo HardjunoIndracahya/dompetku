@@ -81,6 +81,7 @@ export default function ManageWalletsModal({ open, mode = 'manage', wallets, onC
       <Modal
         open={open && !toDelete}
         onClose={saving ? undefined : onClose}
+        variant={mode === 'manage' ? 'drawer' : 'adaptive'}
         title={mode === 'create' ? 'Tambah dompet' : 'Atur dompet'}
       >
         {mode === 'manage' && (

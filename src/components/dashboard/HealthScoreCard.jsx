@@ -54,7 +54,7 @@ export default function HealthScoreCard({
 
   if (loading) {
     return (
-      <section className="mx-4 mt-4">
+      <section>
         <div className="flex items-center gap-3 rounded-3xl border border-zinc-200/80 bg-white/80 p-4 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
           <Skeleton className="h-10 w-10 rounded-2xl" />
           <div className="flex-1 space-y-1.5">
@@ -68,8 +68,8 @@ export default function HealthScoreCard({
   }
 
   return (
-    <section className="mx-4 mt-4">
-      <div className="overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
+    <section>
+      <div className="overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 shadow-xs backdrop-blur-xl transition-all lg:hover:-translate-y-0.5 lg:hover:border-white/20 lg:hover:shadow-md lg:hover:shadow-indigo-500/10 dark:border-white/10 dark:bg-zinc-900/70">
         <button
           type="button"
           onClick={() => setExpanded((e) => !e)}

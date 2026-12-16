@@ -50,7 +50,7 @@ export function ToastProvider({ children }) {
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className="pointer-events-none fixed inset-x-0 top-3 z-[100] mx-auto flex max-w-md flex-col gap-2 px-4">
+      <div className="pointer-events-none fixed inset-x-0 top-3 z-[100] mx-auto flex max-w-md flex-col gap-2 px-4 md:left-auto md:right-4 md:mx-0 md:w-96">
         <AnimatePresence initial={false}>
           {toasts.map((t) => {
             const { icon: Icon, cls, iconCls } = STYLES[t.type]

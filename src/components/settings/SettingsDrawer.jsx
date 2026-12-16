@@ -53,7 +53,7 @@ export default function SettingsDrawer({
   }
 
   return (
-    <Modal open={open} onClose={onClose} title="Pengaturan & Profil">
+    <Modal open={open} onClose={onClose} variant="drawer" title="Pengaturan & Profil">
       <div className="space-y-4">
         <div className="flex items-center gap-3.5 rounded-2xl border border-zinc-200/80 bg-zinc-100/70 p-3.5 dark:border-white/10 dark:bg-zinc-800/60">
           <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-indigo-600 text-lg font-bold text-white uppercase shadow-sm shadow-indigo-500/30">

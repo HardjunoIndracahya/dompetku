@@ -62,11 +62,11 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
   }
 
   return (
-    <>
+    <div className="space-y-4">
       <motion.section
         whileHover={{ y: -2 }}
         transition={SPRING_SNAPPY}
-        className="mx-4 mt-2 rounded-3xl border border-zinc-200/80 bg-white/80 p-4 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
+        className="rounded-3xl border border-zinc-200/80 bg-white/80 p-4 shadow-xs backdrop-blur-xl md:p-5 dark:border-white/10 dark:bg-zinc-900/70"
       >
         <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Ringkasan belum lunas</p>
         <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -91,7 +91,7 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
         </div>
       </motion.section>
 
-      <div className="mx-4 mt-4 grid grid-cols-3 gap-1 rounded-2xl border border-zinc-200/80 bg-white/70 p-1 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
+      <div className="grid max-w-md grid-cols-3 gap-1 rounded-2xl border border-zinc-200/80 bg-white/70 p-1 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
         {FILTERS.map((f) => (
           <button
             key={f.value}
@@ -108,7 +108,7 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
         ))}
       </div>
 
-      <section className="mx-4 mt-4">
+      <section>
         {visibleDebts.length === 0 ? (
           <div className="rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
             <EmptyState
@@ -131,7 +131,7 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
             variants={LIST_STAGGER}
             initial="hidden"
             animate="visible"
-            className="space-y-3"
+            className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
           >
             <AnimatePresence initial={false}>
               {visibleDebts.map((debt) => {
@@ -244,6 +244,6 @@ export default function DebtsSection({ hidden, onCreateDebt, onSettleDebt }) {
         onConfirm={handleDelete}
         onClose={() => setToDelete(null)}
       />
-    </>
+    </div>
   )
 }

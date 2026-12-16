@@ -24,8 +24,8 @@ function DockAction({ icon: Icon, label, iconCls, onClick }) {
 
 export default function QuickActions({ onExpense, onIncome, onTransfer, onScanAI, onAskAI }) {
   return (
-    <section className="mx-4 mt-5">
-      <div className="grid grid-cols-5 gap-2">
+    <section>
+      <div className="grid grid-cols-5 gap-2 md:gap-3">
         <DockAction
           icon={ArrowUpRight}
           label="Keluar"

@@ -7,6 +7,7 @@ html.dark {
 }
 
 @theme {
+  --breakpoint-tv: 120rem;
   --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 
@@ -15,6 +16,16 @@ body {
   @apply overflow-x-hidden bg-[#F4F4F5] text-zinc-900 antialiased transition-colors duration-200 dark:bg-[#09090B] dark:text-zinc-100;
   font-family: var(--font-sans);
   -webkit-tap-highlight-color: transparent;
+}
+
+/* Smart TV & keyboard remote navigation accessibility */
+button:focus-visible,
+a:focus-visible,
+[role='button']:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  @apply outline-none ring-2 ring-indigo-500 ring-offset-2 ring-offset-[#F4F4F5] dark:ring-offset-[#09090B];
 }
 
 .no-scrollbar::-webkit-scrollbar {

@@ -8,8 +8,10 @@ import { SPRING_SNAPPY } from '../../lib/motion'
 
 export function SectionHeader({ title, action }) {
   return (
-    <div className="mb-2.5 flex items-center justify-between px-4">
-      <h2 className="text-sm font-bold tracking-tight text-zinc-900 dark:text-zinc-100">{title}</h2>
+    <div className="mb-2.5 flex items-center justify-between gap-2">
+      <h2 className="text-sm font-bold tracking-tight text-zinc-900 md:text-base dark:text-zinc-100">
+        {title}
+      </h2>
       {action}
     </div>
   )
@@ -25,11 +27,11 @@ export default function WalletSection({
   onCreate,
 }) {
   return (
-    <section className="mt-6">
+    <section>
       <SectionHeader
-        title="Dompet"
+        title="Dompet Saya"
         action={
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-2.5">
             {wallets.length >= 1 && (
               <motion.button
                 type="button"
@@ -53,7 +55,7 @@ export default function WalletSection({
       />
 
       {loading ? (
-        <div className="no-scrollbar flex gap-2.5 overflow-hidden px-4">
+        <div className="no-scrollbar -mx-4 flex gap-2.5 overflow-hidden px-4 md:mx-0 md:px-0">
           {[0, 1, 2].map((i) => (
             <div
               key={i}
@@ -67,7 +69,7 @@ export default function WalletSection({
           ))}
         </div>
       ) : wallets.length === 0 ? (
-        <div className="mx-4 rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
+        <div className="rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
           <EmptyState
             icon={Wallet}
             title="Belum ada dompet"
@@ -80,7 +82,7 @@ export default function WalletSection({
           />
         </div>
       ) : (
-        <div className="no-scrollbar flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4 py-1">
+        <div className="no-scrollbar -mx-4 flex snap-x gap-2.5 overflow-x-auto scroll-px-4 px-4 py-1 md:mx-0 md:scroll-px-0 md:px-0">
           {wallets.map((w) => (
             <WalletCard key={w.id} wallet={w} hidden={hidden} onSyncBalance={onSyncBalance} />
           ))}

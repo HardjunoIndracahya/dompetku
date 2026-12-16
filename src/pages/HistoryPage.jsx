@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Download, ReceiptText, SearchX } from 'lucide-react'
 import HistoryFilters, { MonthSwitcher } from '../components/history/HistoryFilters'
@@ -35,18 +35,35 @@ function groupByDate(rows) {
   return groups
 }
 
-export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
+export default function HistoryPage({
+  wallets,
+  version,
+  initialSearch = '',
+  onClearInitialSearch,
+  onEdit,
+  onChanged,
+}) {
   const toast = useToast()
   const [month, setMonth] = useState(() => {
     const now = new Date()
     return new Date(now.getFullYear(), now.getMonth(), 1)
   })
-  const [filters, setFilters] = useState(DEFAULT_FILTERS)
+  const [filters, setFilters] = useState(() => ({
+    ...DEFAULT_FILTERS,
+    search: initialSearch || '',
+  }))
   const { rows, loading, reload } = useMonthTransactions(month, version)
   const { requestDelete, dialog } = useTransactionDelete(() => {
     reload()
     onChanged()
   })
+
+  useEffect(() => {
+    if (initialSearch) {
+      setFilters((f) => ({ ...f, search: initialSearch }))
+      onClearInitialSearch?.()
+    }
+  }, [initialSearch, onClearInitialSearch])
 
   const filtered = useMemo(() => {
     const q = filters.search.trim().toLowerCase()
@@ -90,136 +107,139 @@ export default function HistoryPage({ wallets, version, onEdit, onChanged }) {
   }
 
   return (
-    <>
-      <header className="px-4 pt-5 pb-3">
-        <div className="flex items-center justify-between gap-2">
-          <div>
-            <h1 className="text-xl font-bold tracking-tight text-zinc-900 dark:text-zinc-100">
-              Riwayat
-            </h1>
-            <p className="text-xs text-zinc-500 dark:text-zinc-400">
-              Ketuk transaksi untuk edit atau hapus
-            </p>
-          </div>
-          <motion.button
-            type="button"
-            whileTap={{ scale: 0.94 }}
-            transition={SPRING_SNAPPY}
-            onClick={handleExportCsv}
-            disabled={loading || filtered.length === 0}
-            className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-3.5 py-2 text-xs font-bold text-indigo-600 transition-colors hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-40 dark:text-indigo-400"
-          >
-            <Download className="h-3.5 w-3.5" />
-            Export CSV
-          </motion.button>
+    <div className="p-4 md:p-6 lg:p-8">
+      <header className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold tracking-tight text-zinc-900 md:text-2xl dark:text-zinc-100">
+            Riwayat Transaksi
+          </h1>
+          <p className="text-xs text-zinc-500 md:text-sm dark:text-zinc-400">
+            Ketuk transaksi untuk edit atau hapus
+          </p>
         </div>
-        <div className="mt-4">
-          <MonthSwitcher month={month} onChange={setMonth} />
-        </div>
+        <motion.button
+          type="button"
+          whileTap={{ scale: 0.94 }}
+          transition={SPRING_SNAPPY}
+          onClick={handleExportCsv}
+          disabled={loading || filtered.length === 0}
+          className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/30 bg-indigo-500/10 px-4 py-2 text-xs font-bold text-indigo-600 transition-colors hover:bg-indigo-500/20 disabled:cursor-not-allowed disabled:opacity-40 dark:text-indigo-400"
+        >
+          <Download className="h-3.5 w-3.5" />
+          Export CSV
+        </motion.button>
       </header>
 
-      <motion.section
-        whileHover={{ y: -2 }}
-        transition={SPRING_SNAPPY}
-        className="mx-4 mt-1 rounded-3xl border border-zinc-200/80 bg-white/80 p-4 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
-      >
-        <HistoryFilters filters={filters} onChange={setFilters} wallets={wallets} />
-        <div className="mt-3 grid grid-cols-2 gap-2.5">
-          <div className="rounded-2xl border border-zinc-200/60 bg-zinc-100/70 px-3.5 py-2.5 dark:border-white/5 dark:bg-zinc-950/60">
-            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Masuk</p>
-            <p className="mt-0.5 text-sm font-bold text-teal-600 tabular-nums dark:text-teal-400">
-              <AnimatedAmount value={totals.income} formatter={formatCompact} animateOnMount={false} />
-            </p>
-          </div>
-          <div className="rounded-2xl border border-zinc-200/60 bg-zinc-100/70 px-3.5 py-2.5 dark:border-white/5 dark:bg-zinc-950/60">
-            <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Keluar</p>
-            <p className="mt-0.5 text-sm font-bold text-rose-600 tabular-nums dark:text-rose-400">
-              <AnimatedAmount value={totals.expense} formatter={formatCompact} animateOnMount={false} />
-            </p>
-          </div>
-        </div>
-      </motion.section>
+      <div className="mt-5 grid grid-cols-1 gap-5 lg:grid-cols-[330px_minmax(0,1fr)] lg:items-start lg:gap-6">
+        {/* Left Filter & Summary Panel (sticky on desktop) */}
+        <div className="space-y-4 lg:sticky lg:top-8">
+          <MonthSwitcher month={month} onChange={setMonth} />
 
-      <div className="mt-5 space-y-4">
-        {loading ? (
-          <div className="mx-4 overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
-            <TransactionListSkeleton rows={6} />
-          </div>
-        ) : groups.length === 0 ? (
-          <div className="mx-4 rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
-            {hasActiveFilters ? (
-              <EmptyState
-                icon={SearchX}
-                title="Tidak ada transaksi yang cocok"
-                description="Coba ubah filter atau kata kunci pencarian."
-                action={
-                  <button
-                    onClick={() => setFilters(DEFAULT_FILTERS)}
-                    className="text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
-                  >
-                    Reset filter
-                  </button>
-                }
-              />
-            ) : (
-              <EmptyState
-                icon={ReceiptText}
-                title="Belum ada transaksi di bulan ini"
-                description="Transaksi yang kamu catat akan muncul di sini."
-              />
-            )}
-          </div>
-        ) : (
-          <AnimatePresence initial={false}>
-            {groups.map((g) => (
-              <motion.section
-                key={g.date}
-                layout
-                initial={{ opacity: 0, y: 6 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
-                transition={{ duration: 0.2, ease: 'easeOut' }}
-              >
-                <div className="mb-1.5 flex items-center justify-between px-5">
-                  <h2 className="text-xs font-semibold text-zinc-500 dark:text-zinc-400">
-                    {formatLongDate(g.date)}
-                  </h2>
-                  <span
-                    className={`text-xs font-bold tabular-nums ${
-                      g.net >= 0
-                        ? 'text-teal-600 dark:text-teal-400'
-                        : 'text-rose-600 dark:text-rose-400'
-                    }`}
-                  >
-                    {g.net >= 0 ? '+' : ''}
-                    {formatRupiah(g.net)}
-                  </span>
-                </div>
-                <motion.ul
-                  variants={LIST_STAGGER}
-                  initial="hidden"
-                  animate="visible"
-                  className="mx-4 divide-y divide-zinc-200/60 overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 shadow-xs backdrop-blur-xl dark:divide-white/5 dark:border-white/10 dark:bg-zinc-900/70"
+          <motion.section
+            whileHover={{ y: -2 }}
+            transition={SPRING_SNAPPY}
+            className="rounded-3xl border border-zinc-200/80 bg-white/80 p-4 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
+          >
+            <HistoryFilters filters={filters} onChange={setFilters} wallets={wallets} />
+            <div className="mt-3 grid grid-cols-2 gap-2.5">
+              <div className="rounded-2xl border border-zinc-200/60 bg-zinc-100/70 px-3.5 py-2.5 dark:border-white/5 dark:bg-zinc-950/60">
+                <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Masuk</p>
+                <p className="mt-0.5 text-sm font-bold text-teal-600 tabular-nums dark:text-teal-400">
+                  <AnimatedAmount value={totals.income} formatter={formatCompact} animateOnMount={false} />
+                </p>
+              </div>
+              <div className="rounded-2xl border border-zinc-200/60 bg-zinc-100/70 px-3.5 py-2.5 dark:border-white/5 dark:bg-zinc-950/60">
+                <p className="text-[11px] font-medium text-zinc-500 dark:text-zinc-400">Keluar</p>
+                <p className="mt-0.5 text-sm font-bold text-rose-600 tabular-nums dark:text-rose-400">
+                  <AnimatedAmount value={totals.expense} formatter={formatCompact} animateOnMount={false} />
+                </p>
+              </div>
+            </div>
+          </motion.section>
+        </div>
+
+        {/* Right Transaction Groups Feed */}
+        <div className="min-w-0 space-y-4">
+          {loading ? (
+            <div className="overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
+              <TransactionListSkeleton rows={6} />
+            </div>
+          ) : groups.length === 0 ? (
+            <div className="rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
+              {hasActiveFilters ? (
+                <EmptyState
+                  icon={SearchX}
+                  title="Tidak ada transaksi yang cocok"
+                  description="Coba ubah filter atau kata kunci pencarian."
+                  action={
+                    <button
+                      onClick={() => setFilters(DEFAULT_FILTERS)}
+                      className="text-sm font-semibold text-indigo-600 hover:underline dark:text-indigo-400"
+                    >
+                      Reset filter
+                    </button>
+                  }
+                />
+              ) : (
+                <EmptyState
+                  icon={ReceiptText}
+                  title="Belum ada transaksi di bulan ini"
+                  description="Transaksi yang kamu catat akan muncul di sini."
+                />
+              )}
+            </div>
+          ) : (
+            <AnimatePresence initial={false}>
+              {groups.map((g) => (
+                <motion.section
+                  key={g.date}
+                  layout
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
+                  transition={{ duration: 0.2, ease: 'easeOut' }}
                 >
-                  <AnimatePresence initial={false}>
-                    {g.items.map((t) => (
-                      <TransactionItem
-                        key={t.id}
-                        transaction={t}
-                        onEdit={onEdit}
-                        onDelete={requestDelete}
-                        showDate={false}
-                      />
-                    ))}
-                  </AnimatePresence>
-                </motion.ul>
-              </motion.section>
-            ))}
-          </AnimatePresence>
-        )}
+                  <div className="mb-1.5 flex items-center justify-between px-1">
+                    <h2 className="text-xs font-semibold text-zinc-500 md:text-sm dark:text-zinc-400">
+                      {formatLongDate(g.date)}
+                    </h2>
+                    <span
+                      className={`text-xs font-bold tabular-nums md:text-sm ${
+                        g.net >= 0
+                          ? 'text-teal-600 dark:text-teal-400'
+                          : 'text-rose-600 dark:text-rose-400'
+                      }`}
+                    >
+                      {g.net >= 0 ? '+' : ''}
+                      {formatRupiah(g.net)}
+                    </span>
+                  </div>
+                  <motion.ul
+                    variants={LIST_STAGGER}
+                    initial="hidden"
+                    animate="visible"
+                    className="divide-y divide-zinc-200/60 overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 shadow-xs backdrop-blur-xl dark:divide-white/5 dark:border-white/10 dark:bg-zinc-900/70"
+                  >
+                    <AnimatePresence initial={false}>
+                      {g.items.map((t) => (
+                        <TransactionItem
+                          key={t.id}
+                          transaction={t}
+                          onEdit={onEdit}
+                          onDelete={requestDelete}
+                          showDate={false}
+                        />
+                      ))}
+                    </AnimatePresence>
+                  </motion.ul>
+                </motion.section>
+              ))}
+            </AnimatePresence>
+          )}
+        </div>
       </div>
 
       {dialog}
-    </>
+    </div>
   )
 }

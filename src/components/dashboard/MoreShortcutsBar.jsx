@@ -9,7 +9,7 @@ export default function MoreShortcutsBar({
   onOpenBills,
 }) {
   return (
-    <section className="mx-4 mt-3 grid grid-cols-2 gap-2.5">
+    <section className="grid grid-cols-2 gap-2.5 md:gap-3">
       <motion.button
         type="button"
         whileHover={{ y: -2 }}

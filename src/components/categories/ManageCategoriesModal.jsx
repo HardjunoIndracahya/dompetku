@@ -93,6 +93,7 @@ export default function ManageCategoriesModal({ open, onClose }) {
       <Modal
         open={open && !toDelete}
         onClose={saving ? undefined : onClose}
+        variant="drawer"
         title="Kelola kategori"
       >
         <div className="space-y-5">

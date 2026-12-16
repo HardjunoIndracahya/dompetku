@@ -62,11 +62,11 @@ export default function RecurringBillsSection({ hidden, onCreateBill, onPayBill 
   }
 
   return (
-    <>
+    <div className="space-y-5">
       <motion.section
         whileHover={{ y: -2 }}
         transition={SPRING_SNAPPY}
-        className="mx-4 mt-2 rounded-3xl border border-zinc-200/80 bg-white/80 p-5 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70"
+        className="rounded-3xl border border-zinc-200/80 bg-white/80 p-5 shadow-xs backdrop-blur-xl md:p-6 dark:border-white/10 dark:bg-zinc-900/70"
       >
         <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">
           Belum dibayar · {formatMonthYear()}
@@ -86,7 +86,7 @@ export default function RecurringBillsSection({ hidden, onCreateBill, onPayBill 
         </div>
       </motion.section>
 
-      <section className="mx-4 mt-4">
+      <section>
         {enriched.length === 0 ? (
           <div className="rounded-3xl border border-zinc-200/80 bg-white/80 backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
             <EmptyState
@@ -105,7 +105,7 @@ export default function RecurringBillsSection({ hidden, onCreateBill, onPayBill 
             variants={LIST_STAGGER}
             initial="hidden"
             animate="visible"
-            className="space-y-3"
+            className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3"
           >
             <AnimatePresence initial={false}>
               {enriched.map(({ bill, info }) => {
@@ -215,6 +215,6 @@ export default function RecurringBillsSection({ hidden, onCreateBill, onPayBill 
         onConfirm={handleDelete}
         onClose={() => setToDelete(null)}
       />
-    </>
+    </div>
   )
 }

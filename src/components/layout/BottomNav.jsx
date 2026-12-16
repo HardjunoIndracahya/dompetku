@@ -29,7 +29,7 @@ function NavItem({ icon: Icon, label, active = false, onClick }) {
 
 export default function BottomNav({ activeTab, onTabChange, onAdd, isAddOpen = false }) {
   return (
-    <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto max-w-md px-4 [margin-bottom:env(safe-area-inset-bottom)]">
+    <nav className="fixed inset-x-0 bottom-4 z-40 mx-auto flex max-w-md px-4 [margin-bottom:env(safe-area-inset-bottom)] md:hidden">
       <div className="mx-auto flex w-full items-center justify-between rounded-full border border-white/10 bg-zinc-900/90 px-2.5 py-1.5 shadow-2xl shadow-black/40 backdrop-blur-xl dark:bg-zinc-900/85">
         <NavItem
           icon={Home}

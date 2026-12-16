@@ -1,3 +1,4 @@
+import { useMemo, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import { ReceiptText } from 'lucide-react'
 import TransactionItem from './TransactionItem'
@@ -6,6 +7,12 @@ import Skeleton from '../ui/Skeleton'
 import EmptyState from '../ui/EmptyState'
 import { useTransactionDelete } from '../../hooks/useTransactionDelete'
 import { LIST_STAGGER } from '../../lib/motion'
+
+const FILTERS = [
+  { value: 'all', label: 'Semua' },
+  { value: 'expense', label: 'Keluar' },
+  { value: 'income', label: 'Masuk' },
+]
 
 export function TransactionListSkeleton({ rows = 4 }) {
   return (
@@ -26,9 +33,15 @@ export function TransactionListSkeleton({ rows = 4 }) {
 
 export default function RecentTransactions({ transactions, loading, onEdit, onChanged, onSeeAll }) {
   const { requestDelete, dialog } = useTransactionDelete(onChanged)
+  const [filter, setFilter] = useState('all')
+
+  const visible = useMemo(() => {
+    if (filter === 'all') return transactions
+    return transactions.filter((t) => t.type === filter)
+  }, [transactions, filter])
 
   return (
-    <section className="mt-6">
+    <section>
       <SectionHeader
         title="Transaksi terbaru"
         action={
@@ -42,14 +55,41 @@ export default function RecentTransactions({ transactions, loading, onEdit, onCh
           )
         }
       />
-      <div className="mx-4 overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
+
+      {!loading && transactions.length > 0 && (
+        <div className="mb-2.5 flex items-center gap-1.5">
+          {FILTERS.map((f) => {
+            const active = filter === f.value
+            return (
+              <button
+                key={f.value}
+                type="button"
+                onClick={() => setFilter(f.value)}
+                className={`rounded-full px-3 py-1 text-[11px] font-semibold transition-colors ${
+                  active
+                    ? 'bg-indigo-600 text-white shadow-xs'
+                    : 'border border-zinc-200/80 bg-white/70 text-zinc-500 hover:text-zinc-900 dark:border-white/10 dark:bg-zinc-900/70 dark:text-zinc-400 dark:hover:text-zinc-200'
+                }`}
+              >
+                {f.label}
+              </button>
+            )
+          })}
+        </div>
+      )}
+
+      <div className="overflow-hidden rounded-3xl border border-zinc-200/80 bg-white/80 shadow-xs backdrop-blur-xl transition-all lg:hover:border-white/20 dark:border-white/10 dark:bg-zinc-900/70">
         {loading ? (
           <TransactionListSkeleton />
-        ) : transactions.length === 0 ? (
+        ) : visible.length === 0 ? (
           <EmptyState
             icon={ReceiptText}
-            title="Belum ada transaksi"
-            description="Catat pengeluaran atau pemasukan pertamamu lewat tombol + di bawah."
+            title={filter === 'all' ? 'Belum ada transaksi' : 'Tidak ada transaksi di filter ini'}
+            description={
+              filter === 'all'
+                ? 'Catat pengeluaran atau pemasukan pertamamu lewat tombol +.'
+                : 'Coba pilih filter Semua untuk melihat seluruh transaksi terbaru.'
+            }
           />
         ) : (
           <motion.ul
@@ -59,7 +99,7 @@ export default function RecentTransactions({ transactions, loading, onEdit, onCh
             className="divide-y divide-zinc-200/60 dark:divide-white/5"
           >
             <AnimatePresence initial={false}>
-              {transactions.map((t) => (
+              {visible.map((t) => (
                 <TransactionItem key={t.id} transaction={t} onEdit={onEdit} onDelete={requestDelete} />
               ))}
             </AnimatePresence>

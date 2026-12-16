@@ -97,22 +97,22 @@ export default function AuthScreen() {
   const header = HEADERS[mode]
 
   return (
-    <div className="relative mx-auto flex min-h-screen max-w-md flex-col justify-center overflow-hidden bg-[#F4F4F5] px-4 py-10 dark:bg-[#09090B]">
+    <div className="relative flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#F4F4F5] px-4 py-10 dark:bg-[#09090B]">
       {/* Subtle radial Indigo glow backdrop */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-72 w-72 -translate-x-1/2 rounded-full bg-indigo-500/20 blur-3xl dark:bg-indigo-600/25"
+        className="pointer-events-none absolute -top-24 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-indigo-500/20 blur-3xl dark:bg-indigo-600/25"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-10 -right-20 h-56 w-56 rounded-full bg-indigo-500/10 blur-3xl dark:bg-indigo-500/15"
+        className="pointer-events-none absolute right-1/4 bottom-10 h-64 w-64 rounded-full bg-indigo-500/10 blur-3xl dark:bg-indigo-500/15"
       />
 
       <motion.div
         initial={{ opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-        className="relative z-10 w-full"
+        className="relative z-10 w-full max-w-md"
       >
         <div className="mb-7 text-center">
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-indigo-600 text-white shadow-lg shadow-indigo-500/30">

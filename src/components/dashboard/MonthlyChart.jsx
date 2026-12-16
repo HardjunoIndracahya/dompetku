@@ -34,9 +34,9 @@ export default function MonthlyChart({ series, loading, hidden }) {
   const isEmpty = series.every((m) => m.income === 0 && m.expense === 0)
 
   return (
-    <section className="mt-6">
+    <section className="flex h-full flex-col">
       <SectionHeader title="6 bulan terakhir" action={<Legend />} />
-      <div className="mx-4 rounded-3xl border border-zinc-200/80 bg-white/80 px-2 pt-3 pb-2 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-zinc-900/70">
+      <div className="flex flex-1 flex-col justify-center rounded-3xl border border-zinc-200/80 bg-white/80 px-2 pt-3 pb-2 shadow-xs backdrop-blur-xl transition-all lg:hover:border-white/20 lg:hover:shadow-md lg:hover:shadow-indigo-500/10 dark:border-white/10 dark:bg-zinc-900/70">
         {loading ? (
           <ChartSkeleton />
         ) : isEmpty ? (

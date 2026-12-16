@@ -21,7 +21,7 @@ export default function BillReminderBanner({ bills, hidden, onPayBill, onOpenBil
   const extraCount = dueSoon.length - 1
 
   return (
-    <section className="mx-4 mt-4">
+    <section>
       <motion.div
         role="button"
         tabIndex={0}

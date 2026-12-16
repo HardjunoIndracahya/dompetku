@@ -26,7 +26,7 @@ export default function OfflineBanner() {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: -28 }}
           transition={SPRING_SNAPPY}
-          className="sticky top-0 z-50 mx-auto flex max-w-md items-center justify-center gap-2 bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 shadow-md"
+          className="sticky top-0 z-50 flex w-full items-center justify-center gap-2 bg-amber-500 px-4 py-2 text-xs font-semibold text-zinc-950 shadow-md"
         >
           <WifiOff className="h-3.5 w-3.5 shrink-0" />
           <span>Kamu sedang offline. Periksa koneksi internetmu.</span>
